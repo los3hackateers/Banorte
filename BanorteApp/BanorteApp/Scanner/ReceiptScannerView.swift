@@ -27,7 +27,7 @@ struct ReceiptScannerView: View {
                 } else {
                     // Lista de recibos escaneados
                     List(receiptStore.receipts) { receipt in
-                        NavigationLink(destination: SavedReceiptDetailView(receipt: receipt)) {
+                        NavigationLink(destination: SavedReceiptDetailView(receipt: receipt, receiptStore: receiptStore)) {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
                                     if let company = receipt.company {
@@ -86,12 +86,17 @@ struct ReceiptScannerView: View {
             }
         }
         .sheet(isPresented: $showResult) {
-            if let receipt = currentReceipt {
+            if currentReceipt != nil {
                 ReceiptDetailView(
-                    receipt: receipt,
+                    receipt: Binding(
+                        get: { currentReceipt! },
+                        set: { currentReceipt = $0 }
+                    ),
                     onSave: {
-                        // Guardar el recibo
-                        receiptStore.addReceipt(receipt)
+                        // Guardar el recibo actualizado
+                        if let receipt = currentReceipt {
+                            receiptStore.addReceipt(receipt)
+                        }
                     },
                     onRescan: {
                         // Volver a escanear

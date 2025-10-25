@@ -61,5 +61,11 @@ class ReceiptStore: ObservableObject {
     func addReceipt(_ receipt: Receipt) {
         receipts.append(receipt)
     }
+    
+    func updateReceipt(_ updatedReceipt: Receipt) {
+        if let index = receipts.firstIndex(where: { $0.id == updatedReceipt.id }) {
+            receipts[index] = updatedReceipt
+        }
+    }
 }
 

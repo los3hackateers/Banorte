@@ -8,10 +8,11 @@
 import SwiftUI
 
 struct ReceiptDetailView: View {
-    let receipt: Receipt
+    @Binding var receipt: Receipt
     let onSave: () -> Void
     let onRescan: () -> Void
     @Environment(\.dismiss) var dismiss
+    @State private var showEditView = false
     
     var body: some View {
         NavigationView {
@@ -61,6 +62,22 @@ struct ReceiptDetailView: View {
                     
                     Spacer()
                     
+                    // Botón "Editar Manualmente"
+                    Button(action: {
+                        showEditView = true
+                    }) {
+                        HStack {
+                            Image(systemName: "pencil.circle.fill")
+                            Text("Editar Manualmente")
+                        }
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(Color.purple)
+                        .cornerRadius(12)
+                    }
+                    
                     // Botón "Volver a Escanear"
                     Button(action: {
                         onRescan()
@@ -105,6 +122,11 @@ struct ReceiptDetailView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showEditView) {
+                ReceiptEditView(receipt: receipt) { updatedReceipt in
+                    receipt = updatedReceipt
+                }
+            }
         }
     }
 }
@@ -136,16 +158,18 @@ struct InfoRow: View {
 }
 
 #Preview {
-    ReceiptDetailView(
-        receipt: Receipt(
-            totalAmount: "353",
-            dueDate: "16 JUN 20",
-            cutoffDate: "17 JUN 20",
-            consumptionAmount: "293",
-            consumptionUnit: "kWh",
-            serviceNumber: "123456789100",
-            company: "CFE"
-        ),
+    @Previewable @State var receipt = Receipt(
+        totalAmount: "353",
+        dueDate: "16 JUN 20",
+        cutoffDate: "17 JUN 20",
+        consumptionAmount: "293",
+        consumptionUnit: "kWh",
+        serviceNumber: "123456789100",
+        company: "CFE"
+    )
+    
+    return ReceiptDetailView(
+        receipt: $receipt,
         onSave: {
             print("Guardando recibo...")
         },

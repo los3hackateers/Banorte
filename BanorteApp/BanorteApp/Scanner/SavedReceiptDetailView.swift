@@ -8,7 +8,9 @@
 import SwiftUI
 
 struct SavedReceiptDetailView: View {
-    let receipt: Receipt
+    @State var receipt: Receipt
+    @ObservedObject var receiptStore: ReceiptStore
+    @State private var showEditView = false
     
     var body: some View {
         ScrollView {
@@ -138,24 +140,49 @@ struct SavedReceiptDetailView: View {
                 }
                 
                 Spacer()
+                
+                // Botón "Editar Manualmente"
+                Button(action: {
+                    showEditView = true
+                }) {
+                    HStack {
+                        Image(systemName: "pencil.circle.fill")
+                        Text("Editar Manualmente")
+                    }
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(Color.purple)
+                    .cornerRadius(12)
+                }
             }
             .padding()
         }
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showEditView) {
+            ReceiptEditView(receipt: receipt) { updatedReceipt in
+                receipt = updatedReceipt
+                receiptStore.updateReceipt(updatedReceipt)
+            }
+        }
     }
 }
 
 #Preview {
     NavigationView {
-        SavedReceiptDetailView(receipt: Receipt(
-            totalAmount: "353",
-            dueDate: "16 JUN 20",
-            cutoffDate: "17 JUN 20",
-            consumptionAmount: "293",
-            consumptionUnit: "kWh",
-            serviceNumber: "123456789100",
-            company: "CFE"
-        ))
+        SavedReceiptDetailView(
+            receipt: Receipt(
+                totalAmount: "353",
+                dueDate: "16 JUN 20",
+                cutoffDate: "17 JUN 20",
+                consumptionAmount: "293",
+                consumptionUnit: "kWh",
+                serviceNumber: "123456789100",
+                company: "CFE"
+            ),
+            receiptStore: ReceiptStore()
+        )
     }
 }
 
