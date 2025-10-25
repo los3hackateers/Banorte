@@ -17,7 +17,7 @@ struct ContentView: View {
                     }
                 ScannerView()
                     .tabItem {
-                        Label("Scanner", systemImage: "qrcode")
+                        Label("Escáner", systemImage: "qrcode")
                     }
                 GeminiView()
                     .tabItem {
