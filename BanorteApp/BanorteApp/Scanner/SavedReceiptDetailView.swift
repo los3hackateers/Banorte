@@ -34,21 +34,6 @@ struct SavedReceiptDetailView: View {
                         Text(receipt.type.rawValue)
                             .font(.title3)
                             .fontWeight(.bold)
-                        
-                        // Indicador de confianza
-                        HStack(spacing: 6) {
-                            Text("Precisión:")
-                                .font(.caption2)
-                                .foregroundColor(.gray)
-                            ForEach(0..<5) { index in
-                                Image(systemName: Double(index) < receipt.confidence * 5 ? "star.fill" : "star")
-                                    .font(.system(size: 10))
-                                    .foregroundColor(.yellow)
-                            }
-                            Text("\(Int(receipt.confidence * 100))%")
-                                .font(.caption2)
-                                .foregroundColor(.gray)
-                        }
                     }
                     
                     Spacer()

@@ -559,19 +559,6 @@ struct ReceiptCardView: View {
                             .foregroundColor(Brand.Primary.gray)
                     }
                 }
-                
-                // Indicador de confianza (opcional, solo si es baja)
-                if receipt.confidence < 0.7 {
-                    HStack(spacing: 4) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 10))
-                            .foregroundColor(.orange)
-                        
-                        Text("Verificar datos")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(.orange)
-                    }
-                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
