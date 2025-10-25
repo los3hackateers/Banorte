@@ -1,0 +1,18 @@
+//
+//  PerfilView.swift
+//  BanorteApp
+//
+//  Created by Diego Saldaña on 25/10/25.
+//
+
+import SwiftUI
+
+struct PerfilView: View {
+    var body: some View {
+        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+    }
+}
+
+#Preview {
+    PerfilView()
+}
