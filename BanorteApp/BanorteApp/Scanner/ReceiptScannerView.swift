@@ -18,72 +18,94 @@ struct ReceiptScannerView: View {
         NavigationView {
             VStack(spacing: 0) {
                 if isScanning {
-                    CameraView(
-                        onTextRecognized: { text in
-                            scannedText = text
-                            extractReceiptInfo(from: text)
-                        }
-                    )
-                } else {
-                    // Lista de recibos escaneados
-                    List(receiptStore.receipts) { receipt in
-                        NavigationLink(destination: SavedReceiptDetailView(receipt: receipt, receiptStore: receiptStore)) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                    HStack {
-                                    if let company = receipt.company {
-                                        Text(company)
-                                            .font(.brandCaption())
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(Brand.Primary.gray.opacity(0.2))
-                                            .cornerRadius(8)
-                                    }
-                                    Spacer()
-                                    Text("$\(receipt.totalAmount)")
-                                        .font(.brandHeader())
-                                        .foregroundColor(Brand.Accent.positive)
-                                }
-                                
-                                if let dueDate = receipt.dueDate {
-                                    Text("Vencimiento: \(dueDate)")
-                                        .font(.brandCaption())
-                                        .foregroundColor(Brand.Accent.warning)
-                                }
-                                
-                                if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
-                                    Text("Consumo: \(amount) \(unit)")
-                                        .font(.brandCaption())
-                                        .foregroundColor(Brand.Primary.gray)
-                                }
-                                
-                                Text("Escaneado: \(receipt.scannedDate, style: .date)")
-                                    .font(.brandCaption())
-                                    .foregroundColor(Brand.Primary.gray)
+                    ZStack {
+                        CameraView(
+                            onTextRecognized: { text in
+                                scannedText = text
+                                extractReceiptInfo(from: text)
                             }
-                            .padding(.vertical, 4)
+                        )
+                        
+                        // Overlay con las esquinas guía
+                        ScannerOverlayView()
+                    }
+                } else {
+                    // Vista principal con lista de recibos
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            // Título y descripción
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Historial de Consumo")
+                                    .font(.brandSubtitle())
+                                    .fontWeight(.bold)
+                                    .foregroundColor(Color(UIColor.label))
+                                
+                                Text("Aquí puedes ver tus recibos anteriores y escanear nuevos para mantener tu historial actualizado.")
+                                    .font(.brandBody())
+                                    .foregroundColor(Brand.Primary.gray)
+                                    .lineSpacing(2)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 20)
+                            
+                            // Botón de "Escanear Nuevo Recibo" destacado
+                            Button(action: {
+                                isScanning = true
+                            }) {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "doc.text.viewfinder")
+                                        .font(.system(size: 20, weight: .semibold))
+                                    Text("Escanear Nuevo Recibo")
+                                        .font(.brandButton())
+                                }
+                                .foregroundColor(Brand.Primary.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                                .background(Brand.Primary.red)
+                                .cornerRadius(12)
+                                .shadow(color: Brand.Primary.red.opacity(0.3), radius: 8, x: 0, y: 4)
+                            }
+                            .padding(.horizontal, 20)
+                            
+                            // Lista de recibos guardados
+                            VStack(spacing: 12) {
+                                ForEach(receiptStore.receipts) { receipt in
+                                    NavigationLink(destination: SavedReceiptDetailView(receipt: receipt, receiptStore: receiptStore)) {
+                                        ReceiptCardView(receipt: receipt)
+                                    }
+                                    .buttonStyle(PlainButtonStyle())
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 20)
                         }
                     }
+                    .background(Color(UIColor.systemGroupedBackground))
                 }
                 
-                // Botones de control
-                HStack(spacing: 20) {
-                    Button(action: {
-                        isScanning.toggle()
-                    }) {
-                        HStack {
-                            Image(systemName: isScanning ? "xmark.circle.fill" : "camera.fill")
-                            Text(isScanning ? "Cancelar" : "Escanear Recibo")
+                // Botón de cancelar cuando está escaneando
+                if isScanning {
+                    HStack {
+                        Button(action: {
+                            isScanning = false
+                        }) {
+                            HStack {
+                                Image(systemName: "xmark.circle.fill")
+                                Text("Cancelar")
+                            }
+                            .font(.brandButton())
+                            .foregroundColor(Brand.Primary.white)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(Brand.Accent.alert)
+                            .cornerRadius(12)
+                            .shadow(color: Brand.Accent.alert.opacity(0.3), radius: 5, x: 0, y: 2)
                         }
-                        .font(.brandButton())
-                        .foregroundColor(Brand.Primary.white)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(isScanning ? Brand.Accent.alert : Brand.Primary.red)
-                        .cornerRadius(12)
-                        .shadow(color: (isScanning ? Brand.Accent.alert : Brand.Primary.red).opacity(0.3), radius: 5, x: 0, y: 2)
                     }
+                    .padding()
+                    .background(Color(UIColor.systemBackground))
                 }
-                .padding()
             }
         }
         .sheet(isPresented: $showResult) {
@@ -214,6 +236,99 @@ struct ReceiptScannerView: View {
             }
         }
         return nil
+    }
+}
+
+// MARK: - Receipt Card View Component
+struct ReceiptCardView: View {
+    let receipt: Receipt
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            // Borde rojo a la izquierda (similar a la imagen)
+            Rectangle()
+                .fill(Brand.Primary.red)
+                .frame(width: 5)
+            
+            // Contenido del recibo
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top) {
+                    // Compañía
+                    if let company = receipt.company {
+                        Text(company)
+                            .font(.system(size: 22, weight: .semibold, design: .rounded))
+                            .foregroundColor(Color(UIColor.label))
+                    }
+                    
+                    Spacer()
+                    
+                    // Precio en verde
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("$")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(Brand.Accent.positive)
+                        Text(receipt.totalAmount)
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .foregroundColor(Brand.Accent.positive)
+                    }
+                }
+                
+                // Fecha del recibo
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 12))
+                        .foregroundColor(Brand.Primary.gray)
+                    
+                    if let cutoffDate = receipt.cutoffDate, let dueDate = receipt.dueDate {
+                        Text("\(cutoffDate) al \(dueDate)")
+                            .font(.brandCaption())
+                            .foregroundColor(Brand.Primary.gray)
+                    } else if let dueDate = receipt.dueDate {
+                        Text("Vence: \(dueDate)")
+                            .font(.brandCaption())
+                            .foregroundColor(Brand.Primary.gray)
+                    } else {
+                        Text("Escaneado: \(receipt.scannedDate, style: .date)")
+                            .font(.brandCaption())
+                            .foregroundColor(Brand.Primary.gray)
+                    }
+                }
+                
+                // Consumo con ícono
+                if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
+                    HStack(spacing: 4) {
+                        Image(systemName: getConsumptionIcon(for: receipt.company))
+                            .font(.system(size: 12))
+                            .foregroundColor(Brand.Primary.gray)
+                        
+                        Text("\(amount) \(unit)")
+                            .font(.brandCaption())
+                            .foregroundColor(Brand.Primary.gray)
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+        }
+        .background(Color(UIColor.secondarySystemGroupedBackground))
+        .cornerRadius(12)
+        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
+    }
+    
+    // Helper para obtener el ícono según la compañía
+    private func getConsumptionIcon(for company: String?) -> String {
+        guard let company = company else { return "bolt.fill" }
+        
+        switch company.uppercased() {
+        case "CFE":
+            return "bolt.fill"
+        case "SADM", "NATURGY":
+            return "drop.fill"
+        case "TELMEX", "TELCEL":
+            return "antenna.radiowaves.left.and.right"
+        default:
+            return "bolt.fill"
+        }
     }
 }
 

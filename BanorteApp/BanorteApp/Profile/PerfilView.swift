@@ -15,127 +15,144 @@ struct PerfilView: View {
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(spacing: 20) {
-                    // Header Section
-                    VStack(spacing: 20) {
+                VStack(spacing: 24) {
+                    // Header Section con foto, nombre, correo a la izquierda y botón editar a la derecha
+                    HStack(alignment: .top, spacing: 16) {
                         // Profile Image
                         ZStack {
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Brand.Primary.gray.opacity(0.3),
-                                        Brand.Primary.red.opacity(0.8)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [
+                                            Brand.Primary.gray.opacity(0.3),
+                                            Brand.Primary.red.opacity(0.8)
+                                        ],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
                                 )
-                            )
-                            .frame(width: 120, height: 120)
+                                .frame(width: 80, height: 80)
                             
                             Image(systemName: "person.fill")
-                                .font(.system(size: 50))
+                                .font(.system(size: 35))
                                 .foregroundColor(.white)
                         }
                         
-                        // User Info
-                        VStack(spacing: 8) {
+                        // User Info (izquierda)
+                        VStack(alignment: .leading, spacing: 6) {
                             Text(session.currentUser?.name ?? "Usuario")
-                                .font(.title2)
-                                .fontWeight(.bold)
-                                .foregroundColor(.primary)
+                                .font(.system(size: 24, weight: .bold, design: .rounded))
+                                .foregroundColor(Color(UIColor.label))
                             
                             Text(session.currentUser?.email ?? "usuario@banorte.com")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .font(.brandBody())
+                                .foregroundColor(Brand.Primary.gray)
                         }
+                        .padding(.top, 12)
                         
-                        // Edit Profile Button
+                        Spacer()
+                        
+                        // Edit Button (derecha)
                         Button(action: {
                             showEditProfile = true
                         }) {
-                            Text("Editar Perfil")
-                                .font(.brandMenu())
+                            Image(systemName: "pencil.circle.fill")
+                                .font(.system(size: 32))
                                 .foregroundColor(Brand.Primary.red)
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 8)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(Brand.Primary.red, lineWidth: 1)
-                                )
                         }
+                        .padding(.top,10
+                        )
                     }
-                    .padding(.vertical, 30)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
+                    
+                    // Tarjeta roja con saldo
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Tu Saldo")
+                            .font(.brandBody())
+                            .foregroundColor(Brand.Primary.white.opacity(0.9))
+                        
+                        Text("$12,450.50")
+                            .font(.system(size: 38, weight: .bold, design: .rounded))
+                            .foregroundColor(Brand.Primary.white)
+                        
+                        HStack {
+                            Image(systemName: "creditcard.fill")
+                                .font(.system(size: 12))
+                            Text("**** **** **** 4589")
+                                .font(.system(size: 13, weight: .medium))
+                        }
+                        .foregroundColor(Brand.Primary.white.opacity(0.8))
+                        .padding(.top, 4)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(24)
+                    .background(
+                        LinearGradient(
+                            colors: [
+                                Brand.Primary.red,
+                                Brand.Primary.red.opacity(0.85)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .cornerRadius(16)
+                    .shadow(color: Brand.Primary.red.opacity(0.3), radius: 10, x: 0, y: 5)
                     .padding(.horizontal, 20)
                     
-                    // Menu Options
-                    VStack(spacing: 0) {
-                        ProfileMenuRow(
-                            icon: "person.circle",
-                            title: "Información Personal",
-                            subtitle: "Actualiza tus datos personales"
-                        ) {
-                            showEditProfile = true
+                    // Sección de Dashboards
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("Resumen de Actividad")
+                            .font(.brandHeader())
+                            .foregroundColor(Color(UIColor.label))
+                            .padding(.horizontal, 20)
+                        
+                        // Dashboard 1: Gastos del mes
+                        DashboardCard(
+                            title: "Gastos del Mes",
+                            value: "$8,320.00",
+                            icon: "chart.line.uptrend.xyaxis",
+                            color: Brand.Accent.alert,
+                            subtitle: "+12% vs mes anterior"
+                        )
+                        
+                        // Dashboard 2: Recibos escaneados
+                        DashboardCard(
+                            title: "Recibos Escaneados",
+                            value: "15",
+                            icon: "doc.text.fill",
+                            color: Brand.Accent.positive,
+                            subtitle: "3 pendientes de pago"
+                        )
+                        
+                        // Dashboard 3: Ahorro estimado
+                        DashboardCard(
+                            title: "Ahorro este Mes",
+                            value: "$4,130.50",
+                            icon: "dollarsign.circle.fill",
+                            color: .blue,
+                            subtitle: "33% de tus ingresos"
+                        )
+                        
+                        // Dashboard 4: Consumo promedio
+                        HStack(spacing: 12) {
+                            ConsumptionMiniCard(
+                                title: "Electricidad",
+                                value: "280 kWh",
+                                icon: "bolt.fill",
+                                color: Brand.Accent.warning
+                            )
+                            
+                            ConsumptionMiniCard(
+                                title: "Agua",
+                                value: "18 m³",
+                                icon: "drop.fill",
+                                color: .blue
+                            )
                         }
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "creditcard",
-                            title: "Tarjetas",
-                            subtitle: "Gestiona tus tarjetas"
-                        ) {
-                            // Navigate to cards management
-                        }
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "bell",
-                            title: "Notificaciones",
-                            subtitle: "Configura tus notificaciones"
-                        ) {
-                            // Navigate to notifications settings
-                        }
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "lock",
-                            title: "Seguridad",
-                            subtitle: "Cambiar contraseña y PIN"
-                        ) {
-                            // Navigate to security settings
-                        }
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "questionmark.circle",
-                            title: "Ayuda y Soporte",
-                            subtitle: "Centro de ayuda"
-                        ) {
-                            // Navigate to help center
-                        }
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "info.circle",
-                            title: "Acerca de",
-                            subtitle: "Versión 1.0.0"
-                        ) {
-                            // Show app info
-                        }
+                        .padding(.horizontal, 20)
                     }
-                    .background(Color(.systemBackground))
-                    .cornerRadius(15)
-                    .padding(.horizontal, 20)
                     
                     // Logout Button
                     Button(action: {
@@ -155,11 +172,12 @@ struct PerfilView: View {
                         .shadow(color: Brand.Primary.red.opacity(0.3), radius: 5, x: 0, y: 2)
                     }
                     .padding(.horizontal, 20)
+                    .padding(.top, 20)
                     .padding(.bottom, 30)
                 }
             }
-            .navigationTitle("Perfil")
-            .navigationBarTitleDisplayMode(.large)
+            .background(Color(UIColor.systemGroupedBackground))
+            .navigationBarTitleDisplayMode(.inline)
         }
         .alert("Cerrar Sesión", isPresented: $showLogoutAlert) {
             Button("Cancelar", role: .cancel) { }
