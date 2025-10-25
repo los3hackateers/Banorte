@@ -22,8 +22,8 @@ struct RegisterView: View {
         ZStack {
             LinearGradient(
                 colors: [
-                    Color(hex: "#5B6670").opacity(0.2),
-                    Color(hex: "#EB0029").opacity(1.0)
+                    Brand.Primary.gray.opacity(0.2),
+                    Brand.Primary.red.opacity(1.0)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -35,8 +35,8 @@ struct RegisterView: View {
                     Button("Cancel") {
                         dismiss()
                     }
-                    .fontWeight(.bold)
-                    .foregroundColor(.red)
+                    .font(.brandMenu())
+                    .foregroundColor(Brand.Primary.white)
                     .padding(.leading, 20)
                     
                     Spacer()
@@ -56,11 +56,11 @@ struct RegisterView: View {
                 Spacer()
                 
                 Text("Create your\naccount")
-                    .font(.system(size: 32, weight: .bold))
+                    .font(.brandSubtitle())
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                     .padding(.bottom, 10)
-                    .foregroundColor(.white)
+                    .foregroundColor(Brand.Primary.white)
                 
                 TextField("Full Name", text: $name)
                     .textFieldStyle(.roundedBorder)
@@ -88,14 +88,14 @@ struct RegisterView: View {
                     register()
                 }) {
                     Text("Create Account")
-                        .font(.headline)
+                        .font(.brandButton())
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
                             (email.isEmpty || password.isEmpty || name.isEmpty || confirmPassword.isEmpty)
-                            ? Color.gray
-                            : Color.white
+                            ? Brand.Primary.gray
+                            : Brand.Primary.white
                         )
                         .cornerRadius(12)
                         .shadow(radius: 3)
@@ -138,9 +138,9 @@ struct RegisterView: View {
         }
         
         // For testing purposes, simulate successful registration
-        print("🧩 Registration attempt:")
-        print("   Name: \(name)")
-        print("   Email: \(email)")
+        print("Registration attempt:")
+        print("Name: \(name)")
+        print("Email: \(email)")
         
         // Simulate successful registration
         alertMessage = "Account created successfully! You can now log in."

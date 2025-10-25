@@ -121,11 +121,14 @@ struct ReceiptEditView: View {
                     Button("Cancelar") {
                         dismiss()
                     }
+                    .foregroundColor(Brand.Primary.gray)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Guardar") {
                         saveChanges()
                     }
+                    .foregroundColor(Brand.Primary.red)
+                    .bold()
                 }
             }
         }

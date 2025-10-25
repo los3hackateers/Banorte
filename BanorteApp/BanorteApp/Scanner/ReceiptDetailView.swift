@@ -70,12 +70,13 @@ struct ReceiptDetailView: View {
                             Image(systemName: "pencil.circle.fill")
                             Text("Editar Manualmente")
                         }
-                        .font(.headline)
-                        .foregroundColor(.white)
+                        .font(.brandButton())
+                        .foregroundColor(Brand.Primary.white)
                         .padding()
                         .frame(maxWidth: .infinity)
-                        .background(Color.purple)
+                        .background(Brand.Primary.gray)
                         .cornerRadius(12)
+                        .shadow(color: Brand.Primary.gray.opacity(0.3), radius: 5, x: 0, y: 2)
                     }
                     
                     // Botón "Volver a Escanear"
@@ -87,12 +88,13 @@ struct ReceiptDetailView: View {
                             Image(systemName: "arrow.clockwise.circle.fill")
                             Text("Volver a Escanear")
                         }
-                        .font(.headline)
-                        .foregroundColor(.white)
+                        .font(.brandButton())
+                        .foregroundColor(Brand.Primary.white)
                         .padding()
                         .frame(maxWidth: .infinity)
-                        .background(Color.orange)
+                        .background(Brand.Accent.warning)
                         .cornerRadius(12)
+                        .shadow(color: Brand.Accent.warning.opacity(0.3), radius: 5, x: 0, y: 2)
                     }
                     
                     // Botón "Guardar"
@@ -104,12 +106,13 @@ struct ReceiptDetailView: View {
                             Image(systemName: "checkmark.circle.fill")
                             Text("Guardar")
                         }
-                        .font(.headline)
-                        .foregroundColor(.white)
+                        .font(.brandButton())
+                        .foregroundColor(Brand.Primary.white)
                         .padding()
                         .frame(maxWidth: .infinity)
-                        .background(Color.blue)
+                        .background(Brand.Primary.red)
                         .cornerRadius(12)
+                        .shadow(color: Brand.Primary.red.opacity(0.3), radius: 5, x: 0, y: 2)
                     }
                 }
                 .padding()
@@ -136,8 +139,8 @@ struct SectionHeader: View {
     
     var body: some View {
         Text(title)
-            .font(.headline)
-            .foregroundColor(.blue)
+            .font(.brandHeader())
+            .foregroundColor(Brand.Primary.red)
             .padding(.top, 8)
     }
 }
@@ -149,9 +152,11 @@ struct InfoRow: View {
     var body: some View {
         HStack {
             Text(label)
-                .foregroundColor(.gray)
+                .font(.brandBody())
+                .foregroundColor(Brand.Primary.gray)
             Spacer()
             Text(value)
+                .font(.brandBody())
                 .bold()
         }
     }

@@ -31,7 +31,7 @@ class SessionManager: ObservableObject {
             UserDefaults.standard.set(true, forKey: "isLoggedIn")
             UserDefaults.standard.set(email, forKey: "userEmail")
             
-            print("✅ Login successful for: \(email)")
+            print("Login successful for: \(email)")
         }
     }
     
@@ -53,7 +53,7 @@ class SessionManager: ObservableObject {
         if isLoggedIn, let email = email {
             self.isLoggedIn = true
             self.currentUser = User(email: email, name: email.components(separatedBy: "@").first ?? "User")
-            print("🔄 Restored login for: \(email)")
+            print("Restored login for: \(email)")
         }
     }
 }

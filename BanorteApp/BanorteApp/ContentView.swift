@@ -34,9 +34,10 @@ struct ContentView: View {
                 Button("Logout") {
                     session.logout()
                 }
-                .foregroundColor(.red)
+                .foregroundColor(Brand.Primary.red)
             }
         }
+        .accentColor(Brand.Primary.red)
     }
 }
 

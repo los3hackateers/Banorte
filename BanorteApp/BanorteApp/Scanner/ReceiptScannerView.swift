@@ -29,36 +29,36 @@ struct ReceiptScannerView: View {
                     List(receiptStore.receipts) { receipt in
                         NavigationLink(destination: SavedReceiptDetailView(receipt: receipt, receiptStore: receiptStore)) {
                             VStack(alignment: .leading, spacing: 8) {
-                                HStack {
+                                    HStack {
                                     if let company = receipt.company {
                                         Text(company)
-                                            .font(.caption)
+                                            .font(.brandCaption())
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 4)
-                                            .background(Color.blue.opacity(0.2))
+                                            .background(Brand.Primary.gray.opacity(0.2))
                                             .cornerRadius(8)
                                     }
                                     Spacer()
                                     Text("$\(receipt.totalAmount)")
-                                        .font(.headline)
-                                        .foregroundColor(.green)
+                                        .font(.brandHeader())
+                                        .foregroundColor(Brand.Accent.positive)
                                 }
                                 
                                 if let dueDate = receipt.dueDate {
                                     Text("Vencimiento: \(dueDate)")
-                                        .font(.caption)
-                                        .foregroundColor(.orange)
+                                        .font(.brandCaption())
+                                        .foregroundColor(Brand.Accent.warning)
                                 }
                                 
                                 if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
                                     Text("Consumo: \(amount) \(unit)")
-                                        .font(.caption)
-                                        .foregroundColor(.gray)
+                                        .font(.brandCaption())
+                                        .foregroundColor(Brand.Primary.gray)
                                 }
                                 
                                 Text("Escaneado: \(receipt.scannedDate, style: .date)")
-                                    .font(.caption)
-                                    .foregroundColor(.gray)
+                                    .font(.brandCaption())
+                                    .foregroundColor(Brand.Primary.gray)
                             }
                             .padding(.vertical, 4)
                         }
@@ -74,12 +74,13 @@ struct ReceiptScannerView: View {
                             Image(systemName: isScanning ? "xmark.circle.fill" : "camera.fill")
                             Text(isScanning ? "Cancelar" : "Escanear Recibo")
                         }
-                        .font(.headline)
-                        .foregroundColor(.white)
+                        .font(.brandButton())
+                        .foregroundColor(Brand.Primary.white)
                         .padding()
                         .frame(maxWidth: .infinity)
-                        .background(isScanning ? Color.red : Color.blue)
+                        .background(isScanning ? Brand.Accent.alert : Brand.Primary.red)
                         .cornerRadius(12)
+                        .shadow(color: (isScanning ? Brand.Accent.alert : Brand.Primary.red).opacity(0.3), radius: 5, x: 0, y: 2)
                     }
                 }
                 .padding()
