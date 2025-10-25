@@ -9,27 +9,24 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            TabView{
-                PagarView()
-                    .tabItem {
-                        Label("Pagar", systemImage: "creditcard")
-                    }
-                ScannerView()
-                    .tabItem {
-                        Label("Escáner", systemImage: "qrcode")
-                    }
-                GeminiView()
-                    .tabItem {
-                        Label("Gemini", systemImage: "arrow.2.circlepath.circle")
-                    }
-                PerfilView()
-                    .tabItem {
-                        Label("Perfil", systemImage: "person.crop.circle")
-                    }
-            }
+        TabView{
+            PagarView()
+                .tabItem {
+                    Label("Pagar", systemImage: "creditcard")
+                }
+            ScannerView()
+                .tabItem {
+                    Label("Escáner", systemImage: "qrcode")
+                }
+            GeminiView()
+                .tabItem {
+                    Label("Gemini", systemImage: "star")
+                }
+            PerfilView()
+                .tabItem {
+                    Label("Perfil", systemImage: "person.crop.circle")
+                }
         }
-        .padding()
     }
 }
 
