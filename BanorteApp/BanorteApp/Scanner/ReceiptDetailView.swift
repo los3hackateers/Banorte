@@ -24,6 +24,27 @@ struct ReceiptDetailView: View {
                     
                     Divider()
                     
+                    // Tipo de recibo detectado
+                    HStack(spacing: 12) {
+                        Image(systemName: receipt.type.icon)
+                            .font(.system(size: 32, weight: .semibold))
+                            .foregroundColor(getTypeColor(receipt.type))
+                        
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Tipo de Recibo")
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                            Text(receipt.type.rawValue)
+                                .font(.title3)
+                                .fontWeight(.bold)
+                        }
+                        
+                        Spacer()
+                    }
+                    .padding()
+                    .background(Color(UIColor.secondarySystemGroupedBackground))
+                    .cornerRadius(12)
+                    
                     // Información Financiera
                     SectionHeader(title: "Pago")
                     InfoRow(label: "Total a Pagar", value: "$\(receipt.totalAmount)")
@@ -132,6 +153,22 @@ struct ReceiptDetailView: View {
             }
         }
     }
+    
+    // Helper para obtener el color según el tipo de recibo
+    private func getTypeColor(_ type: ReceiptType) -> Color {
+        switch type {
+        case .electricity:
+            return .yellow
+        case .water:
+            return .blue
+        case .gas:
+            return .orange
+        case .internet, .phone:
+            return .purple
+        case .unknown:
+            return .gray
+        }
+    }
 }
 
 struct SectionHeader: View {
@@ -164,6 +201,8 @@ struct InfoRow: View {
 
 #Preview {
     @Previewable @State var receipt = Receipt(
+        type: .electricity,
+        confidence: 0.95,
         totalAmount: "353",
         dueDate: "16 JUN 20",
         cutoffDate: "17 JUN 20",

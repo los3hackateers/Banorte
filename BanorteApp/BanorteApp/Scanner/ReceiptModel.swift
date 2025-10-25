@@ -8,8 +8,54 @@
 import Foundation
 import Combine
 
+// MARK: - Receipt Type Enum
+enum ReceiptType: String, Codable, CaseIterable {
+    case electricity = "Luz"
+    case water = "Agua"
+    case gas = "Gas"
+    case internet = "Internet"
+    case phone = "Teléfono"
+    case unknown = "Desconocido"
+    
+    var icon: String {
+        switch self {
+        case .electricity:
+            return "bolt.fill"
+        case .water:
+            return "drop.fill"
+        case .gas:
+            return "flame.fill"
+        case .internet:
+            return "wifi"
+        case .phone:
+            return "antenna.radiowaves.left.and.right"
+        case .unknown:
+            return "doc.text.fill"
+        }
+    }
+    
+    var color: String {
+        switch self {
+        case .electricity:
+            return "yellow"
+        case .water:
+            return "blue"
+        case .gas:
+            return "orange"
+        case .internet, .phone:
+            return "purple"
+        case .unknown:
+            return "gray"
+        }
+    }
+}
+
 struct Receipt: Identifiable, Codable {
     let id = UUID()
+    
+    // Clasificación
+    let type: ReceiptType         // Tipo de recibo detectado
+    let confidence: Double        // Confianza en la clasificación (0.0 - 1.0)
     
     // Datos financieros
     let totalAmount: String
@@ -32,6 +78,8 @@ struct Receipt: Identifiable, Codable {
     let rawText: String
     
     init(
+        type: ReceiptType,
+        confidence: Double,
         totalAmount: String,
         dueDate: String? = nil,
         cutoffDate: String? = nil,
@@ -42,6 +90,8 @@ struct Receipt: Identifiable, Codable {
         company: String? = nil,
         rawText: String = ""
     ) {
+        self.type = type
+        self.confidence = confidence
         self.totalAmount = totalAmount
         self.dueDate = dueDate
         self.cutoffDate = cutoffDate
