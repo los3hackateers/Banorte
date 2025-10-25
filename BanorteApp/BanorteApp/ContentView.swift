@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject var session: SessionManager
+    
     var body: some View {
         TabView{
             PagarView()
@@ -27,9 +29,18 @@ struct ContentView: View {
                     Label("Perfil", systemImage: "person.crop.circle")
                 }
         }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("Logout") {
+                    session.logout()
+                }
+                .foregroundColor(.red)
+            }
+        }
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(SessionManager())
 }

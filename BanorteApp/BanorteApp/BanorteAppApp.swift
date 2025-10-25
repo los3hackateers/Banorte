@@ -9,9 +9,17 @@ import SwiftUI
 
 @main
 struct BanorteAppApp: App {
+    @StateObject private var sessionManager = SessionManager()
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if sessionManager.isLoggedIn {
+                ContentView()
+                    .environmentObject(sessionManager)
+            } else {
+                LoginView()
+                    .environmentObject(sessionManager)
+            }
         }
     }
 }
