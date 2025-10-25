@@ -15,71 +15,75 @@ struct ReceiptScannerView: View {
     @State private var currentReceipt: Receipt?
     
     var body: some View {
-        VStack(spacing: 0) {
-            if isScanning {
-                CameraView(
-                    onTextRecognized: { text in
-                        scannedText = text
-                        extractReceiptInfo(from: text)
-                    }
-                )
-            } else {
-                // Lista de recibos escaneados
-                List(receiptStore.receipts) { receipt in
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            if let company = receipt.company {
-                                Text(company)
+        NavigationView {
+            VStack(spacing: 0) {
+                if isScanning {
+                    CameraView(
+                        onTextRecognized: { text in
+                            scannedText = text
+                            extractReceiptInfo(from: text)
+                        }
+                    )
+                } else {
+                    // Lista de recibos escaneados
+                    List(receiptStore.receipts) { receipt in
+                        NavigationLink(destination: SavedReceiptDetailView(receipt: receipt)) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    if let company = receipt.company {
+                                        Text(company)
+                                            .font(.caption)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(Color.blue.opacity(0.2))
+                                            .cornerRadius(8)
+                                    }
+                                    Spacer()
+                                    Text("$\(receipt.totalAmount)")
+                                        .font(.headline)
+                                        .foregroundColor(.green)
+                                }
+                                
+                                if let dueDate = receipt.dueDate {
+                                    Text("Vencimiento: \(dueDate)")
+                                        .font(.caption)
+                                        .foregroundColor(.orange)
+                                }
+                                
+                                if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
+                                    Text("Consumo: \(amount) \(unit)")
+                                        .font(.caption)
+                                        .foregroundColor(.gray)
+                                }
+                                
+                                Text("Escaneado: \(receipt.scannedDate, style: .date)")
                                     .font(.caption)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(Color.blue.opacity(0.2))
-                                    .cornerRadius(8)
+                                    .foregroundColor(.gray)
                             }
-                            Spacer()
-                            Text("$\(receipt.totalAmount)")
-                                .font(.headline)
-                                .foregroundColor(.green)
+                            .padding(.vertical, 4)
                         }
-                        
-                        if let dueDate = receipt.dueDate {
-                            Text("Vencimiento: \(dueDate)")
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                        }
-                        
-                        if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
-                            Text("Consumo: \(amount) \(unit)")
-                                .font(.caption)
-                                .foregroundColor(.gray)
-                        }
-                        
-                        Text("Escaneado: \(receipt.scannedDate, style: .date)")
-                            .font(.caption)
-                            .foregroundColor(.gray)
                     }
-                    .padding(.vertical, 4)
                 }
-            }
-            
-            // Botones de control
-            HStack(spacing: 20) {
-                Button(action: {
-                    isScanning.toggle()
-                }) {
-                    HStack {
-                        Image(systemName: isScanning ? "xmark.circle.fill" : "camera.fill")
-                        Text(isScanning ? "Cancelar" : "Escanear Recibo")
+                
+                // Botones de control
+                HStack(spacing: 20) {
+                    Button(action: {
+                        isScanning.toggle()
+                    }) {
+                        HStack {
+                            Image(systemName: isScanning ? "xmark.circle.fill" : "camera.fill")
+                            Text(isScanning ? "Cancelar" : "Escanear Recibo")
+                        }
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(isScanning ? Color.red : Color.blue)
+                        .cornerRadius(12)
                     }
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(isScanning ? Color.red : Color.blue)
-                    .cornerRadius(12)
                 }
+                .padding()
             }
-            .padding()
         }
         .sheet(isPresented: $showResult) {
             if let receipt = currentReceipt {
