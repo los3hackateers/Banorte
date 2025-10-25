@@ -20,8 +20,8 @@ struct LoginView: View {
             
             LinearGradient(
                 colors: [
-                    Color(hex: "#5B6670").opacity(0.2),
-                    Color(hex: "#EB0029").opacity(1.0)
+                    Brand.Primary.gray.opacity(0.2),
+                    Brand.Primary.red.opacity(1.0)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -42,11 +42,11 @@ struct LoginView: View {
                 Spacer()
                 
                 Text("Log into\nyour account")
-                    .font(.system(size: 36, weight: .bold))
+                    .font(.brandTitle())
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                     .padding(.bottom, 10)
-                    .foregroundColor(.white)
+                    .foregroundColor(Brand.Primary.white)
                 
                 TextField("Email", text: $email)
                     .textFieldStyle(.roundedBorder)
@@ -64,14 +64,14 @@ struct LoginView: View {
                     login()
                 }) {
                     Text("Continue")
-                        .font(.headline)
+                        .font(.brandButton())
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
                             (email.isEmpty || password.isEmpty)
-                            ? Color.gray
-                            : Color.white
+                            ? Brand.Primary.gray
+                            : Brand.Primary.white
                         )
                         .cornerRadius(12)
                         .shadow(radius: 3)
@@ -84,13 +84,14 @@ struct LoginView: View {
                 
                 VStack(spacing: 4) {
                     Text("Don't have an account?")
-                        .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.9))
+                        .font(.brandCaption())
+                        .foregroundColor(Brand.Primary.white.opacity(0.9))
                     Button("Register here") {
                         showRegister = true
                     }
-                    .font(.subheadline.bold())
-                    .foregroundColor(.white)
+                    .font(.brandCaption())
+                    .bold()
+                    .foregroundColor(Brand.Primary.white)
                 }
                 .padding(.bottom, 20)
             }

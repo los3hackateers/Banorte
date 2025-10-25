@@ -24,15 +24,17 @@ struct SavedReceiptDetailView: View {
                 // Información Financiera
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Pago")
-                        .font(.headline)
-                        .foregroundColor(.blue)
+                        .font(.brandHeader())
+                        .foregroundColor(Brand.Primary.red)
                         .padding(.top, 8)
                     
                     HStack {
                         Text("Total a Pagar")
-                            .foregroundColor(.gray)
+                            .font(.brandBody())
+                            .foregroundColor(Brand.Primary.gray)
                         Spacer()
                         Text("$\(receipt.totalAmount)")
+                            .font(.brandBody())
                             .bold()
                     }
                 }
@@ -41,25 +43,29 @@ struct SavedReceiptDetailView: View {
                 if receipt.dueDate != nil || receipt.cutoffDate != nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Fechas")
-                            .font(.headline)
-                            .foregroundColor(.blue)
+                            .font(.brandHeader())
+                            .foregroundColor(Brand.Primary.red)
                             .padding(.top, 8)
                         
                         if let dueDate = receipt.dueDate {
                             HStack {
                                 Text("Límite de Pago")
-                                    .foregroundColor(.gray)
+                                    .font(.brandBody())
+                                    .foregroundColor(Brand.Primary.gray)
                                 Spacer()
                                 Text(dueDate)
+                                    .font(.brandBody())
                                     .bold()
                             }
                         }
                         if let cutoffDate = receipt.cutoffDate {
                             HStack {
                                 Text("Fecha de Corte")
-                                    .foregroundColor(.gray)
+                                    .font(.brandBody())
+                                    .foregroundColor(Brand.Primary.gray)
                                 Spacer()
                                 Text(cutoffDate)
+                                    .font(.brandBody())
                                     .bold()
                             }
                         }
@@ -70,24 +76,28 @@ struct SavedReceiptDetailView: View {
                 if receipt.consumptionAmount != nil || receipt.consumptionUnit != nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Consumo")
-                            .font(.headline)
-                            .foregroundColor(.blue)
+                            .font(.brandHeader())
+                            .foregroundColor(Brand.Primary.red)
                             .padding(.top, 8)
                         
                         if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
                             HStack {
                                 Text("Cantidad Consumida")
-                                    .foregroundColor(.gray)
+                                    .font(.brandBody())
+                                    .foregroundColor(Brand.Primary.gray)
                                 Spacer()
                                 Text("\(amount) \(unit)")
+                                    .font(.brandBody())
                                     .bold()
                             }
                         } else if let amount = receipt.consumptionAmount {
                             HStack {
                                 Text("Cantidad Consumida")
-                                    .foregroundColor(.gray)
+                                    .font(.brandBody())
+                                    .foregroundColor(Brand.Primary.gray)
                                 Spacer()
                                 Text(amount)
+                                    .font(.brandBody())
                                     .bold()
                             }
                         }
@@ -98,25 +108,29 @@ struct SavedReceiptDetailView: View {
                 if receipt.company != nil || receipt.serviceNumber != nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Servicio")
-                            .font(.headline)
-                            .foregroundColor(.blue)
+                            .font(.brandHeader())
+                            .foregroundColor(Brand.Primary.red)
                             .padding(.top, 8)
                         
                         if let company = receipt.company {
                             HStack {
                                 Text("Compañía")
-                                    .foregroundColor(.gray)
+                                    .font(.brandBody())
+                                    .foregroundColor(Brand.Primary.gray)
                                 Spacer()
                                 Text(company)
+                                    .font(.brandBody())
                                     .bold()
                             }
                         }
                         if let serviceNumber = receipt.serviceNumber {
                             HStack {
                                 Text("Número de Servicio")
-                                    .foregroundColor(.gray)
+                                    .font(.brandBody())
+                                    .foregroundColor(Brand.Primary.gray)
                                 Spacer()
                                 Text(serviceNumber)
+                                    .font(.brandBody())
                                     .bold()
                             }
                         }
@@ -126,15 +140,17 @@ struct SavedReceiptDetailView: View {
                 // Metadata
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Información")
-                        .font(.headline)
-                        .foregroundColor(.blue)
+                        .font(.brandHeader())
+                        .foregroundColor(Brand.Primary.red)
                         .padding(.top, 8)
                     
                     HStack {
                         Text("Fecha de Escaneo")
-                            .foregroundColor(.gray)
+                            .font(.brandBody())
+                            .foregroundColor(Brand.Primary.gray)
                         Spacer()
                         Text(receipt.scannedDate, style: .date)
+                            .font(.brandBody())
                             .bold()
                     }
                 }
@@ -149,12 +165,13 @@ struct SavedReceiptDetailView: View {
                         Image(systemName: "pencil.circle.fill")
                         Text("Editar Manualmente")
                     }
-                    .font(.headline)
-                    .foregroundColor(.white)
+                    .font(.brandButton())
+                    .foregroundColor(Brand.Primary.white)
                     .padding()
                     .frame(maxWidth: .infinity)
-                    .background(Color.purple)
+                    .background(Brand.Primary.gray)
                     .cornerRadius(12)
+                    .shadow(color: Brand.Primary.gray.opacity(0.3), radius: 5, x: 0, y: 2)
                 }
             }
             .padding()
