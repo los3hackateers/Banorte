@@ -131,99 +131,340 @@ struct ReceiptScannerView: View {
         }
     }
     
+    // MARK: - Receipt Classification
+    
+    /// Estructura para almacenar patrones específicos por tipo de recibo
+    private struct ReceiptPatterns {
+        let total: [String]
+        let consumption: [String]
+        let unit: String?
+        let dueDate: [String]
+        let serviceNumber: [String]
+    }
+    
+    /// Clasifica el tipo de recibo basándose en palabras clave
+    private func classifyReceiptType(from text: String) -> (type: ReceiptType, confidence: Double) {
+        let upperText = text.uppercased()
+        
+        // Características de recibo de luz (CFE)
+        let electricityKeywords = ["CFE", "COMISIÓN FEDERAL", "COMISION FEDERAL", "ELECTRICIDAD", "KWH", "ENERGÍA", "ENERGIA", "WATTS", "KILOWATT"]
+        let electricityScore = electricityKeywords.filter { upperText.contains($0) }.count
+        
+        // Características de recibo de agua (SADM, etc.)
+        let waterKeywords = ["AGUA", "SADM", "SERVICIOS DE AGUA", "M³", "M3", "METROS CUBICOS", "METROS CÚBICOS", "POTABLE", "HIDRÁULICO", "HIDRAULICO"]
+        let waterScore = waterKeywords.filter { upperText.contains($0) }.count
+        
+        // Características de recibo de gas (Naturgy, Gas Natural)
+        let gasKeywords = ["GAS", "NATURGY", "GAS NATURAL", "GLP", "LICUADO"]
+        let gasScore = gasKeywords.filter { upperText.contains($0) }.count
+        
+        // Características de internet
+        let internetKeywords = ["INTERNET", "FIBRA", "MEGABITS", "MBPS", "BANDA ANCHA", "WIFI"]
+        let internetScore = internetKeywords.filter { upperText.contains($0) }.count
+        
+        // Características de teléfono
+        let phoneKeywords = ["TELCEL", "TELMEX", "TELEFONO", "TELÉFONO", "LINEA", "LÍNEA", "MOVIL", "MÓVIL"]
+        let phoneScore = phoneKeywords.filter { upperText.contains($0) }.count
+        
+        // Determinar el tipo con mayor score
+        let scores: [(ReceiptType, Int)] = [
+            (.electricity, electricityScore),
+            (.water, waterScore),
+            (.gas, gasScore),
+            (.internet, internetScore),
+            (.phone, phoneScore)
+        ]
+        
+        let maxScore = scores.max(by: { $0.1 < $1.1 })
+        
+        // Si no hay coincidencias claras, devolver unknown
+        guard let result = maxScore, result.1 > 0 else {
+            return (.unknown, 0.3)
+        }
+        
+        // Calcular confianza basada en el número de coincidencias
+        // A más coincidencias, mayor confianza
+        let confidence = min(Double(result.1) / 3.0, 1.0) // Máximo 1.0
+        
+        return (result.0, confidence)
+    }
+    
+    /// Retorna patrones específicos según el tipo de recibo
+    private func getPatterns(for type: ReceiptType) -> ReceiptPatterns {
+        switch type {
+        case .electricity:
+            return ReceiptPatterns(
+                total: [
+                    "TOTAL A PAGAR[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "IMPORTE A PAGAR[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "TOTAL DEL MES[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "\\$([0-9,]+(?:\\.[0-9]{2})?)[\\s]*\\((?:TRECIENTOS|PESOS|CUATROCIENTOS|QUINIENTOS|SEISCIENTOS)"
+                ],
+                consumption: [
+                    "ENERGÍA[\\s:]+([0-9,]+)[\\s]*(KWH|kWh)",
+                    "CONSUMO[\\s:]+([0-9,]+)[\\s]*(KWH|kWh)",
+                    "TOTAL CONSUMIDO[\\s:]+([0-9,]+)[\\s]*(KWH|kWh)",
+                    "([0-9,]+)[\\s]*(KWH|kWh)"
+                ],
+                unit: "kWh",
+                dueDate: [
+                    "LIMITE DE PAGO[\\s:]+([0-9]{1,2}\\s+[A-Z]{3}\\s+[0-9]{2,4})",
+                    "FECHA LIMITE[\\s:]+([0-9]{1,2}/[0-9]{2}/[0-9]{4})",
+                    "VENCIMIENTO[\\s:]+([0-9]{2}/[A-Z]{3}/[0-9]{4})"
+                ],
+                serviceNumber: [
+                    "NO\\. DE SERVICIO[\\s:]+([0-9]+)",
+                    "SERVICIO[\\s:]+([0-9]+)",
+                    "RMU[\\s:]+([0-9]+)"
+                ]
+            )
+            
+        case .water:
+            return ReceiptPatterns(
+                total: [
+                    "TOTAL A PAGAR[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "IMPORTE TOTAL[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "PAGAR[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "\\$([0-9,]+(?:\\.[0-9]{2})?)[\\s]*\\((?:PESOS)"
+                ],
+                consumption: [
+                    "CONSUMO[\\s:]+([0-9,]+)[\\s]*(M³|m³|M3|m3)",
+                    "METROS CUBICOS[\\s:]+([0-9,]+)",
+                    "AGUA[\\s:]+([0-9,]+)[\\s]*(M³|m³)",
+                    "([0-9,]+)[\\s]*(M³|m³|M3|m3)"
+                ],
+                unit: "m³",
+                dueDate: [
+                    "LIMITE DE PAGO[\\s:]+([0-9]{1,2}\\s+[A-Z]{3}\\s+[0-9]{2,4})",
+                    "VENCIMIENTO[\\s:]+([0-9]{2}/[A-Z]{3}/[0-9]{4})",
+                    "FECHA LIMITE[\\s:]+([0-9]{1,2}/[0-9]{2}/[0-9]{4})"
+                ],
+                serviceNumber: [
+                    "NO\\. DE SERVICIO[\\s:]+([0-9]+)",
+                    "CUENTA[\\s:]+([0-9]+)",
+                    "CONTRATO[\\s:]+([0-9]+)"
+                ]
+            )
+            
+        case .gas:
+            return ReceiptPatterns(
+                total: [
+                    "TOTAL A PAGAR[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "IMPORTE TOTAL[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "MONTO TOTAL[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)"
+                ],
+                consumption: [
+                    "CONSUMO[\\s:]+([0-9,]+)[\\s]*(M³|m³)",
+                    "GAS NATURAL[\\s:]+([0-9,]+)[\\s]*(M³|m³)",
+                    "VOLUMEN[\\s:]+([0-9,]+)[\\s]*(M³|m³)",
+                    "([0-9,]+)[\\s]*(M³|m³)"
+                ],
+                unit: "m³",
+                dueDate: [
+                    "LIMITE DE PAGO[\\s:]+([0-9]{1,2}\\s+[A-Z]{3}\\s+[0-9]{2,4})",
+                    "VENCIMIENTO[\\s:]+([0-9]{2}/[A-Z]{3}/[0-9]{4})",
+                    "FECHA LIMITE[\\s:]+([0-9]{1,2}/[0-9]{2}/[0-9]{4})"
+                ],
+                serviceNumber: [
+                    "N\\.I\\.S\\.:[\\s]+([0-9-]+)",
+                    "NIS[\\s:]+([0-9-]+)",
+                    "CONTRATO[\\s:]+([0-9]+)"
+                ]
+            )
+            
+        case .internet, .phone:
+            return ReceiptPatterns(
+                total: [
+                    "TOTAL A PAGAR[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "IMPORTE TOTAL[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "CARGO TOTAL[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)"
+                ],
+                consumption: [],
+                unit: nil,
+                dueDate: [
+                    "LIMITE DE PAGO[\\s:]+([0-9]{1,2}\\s+[A-Z]{3}\\s+[0-9]{2,4})",
+                    "VENCIMIENTO[\\s:]+([0-9]{2}/[A-Z]{3}/[0-9]{4})",
+                    "FECHA LIMITE[\\s:]+([0-9]{1,2}/[0-9]{2}/[0-9]{4})"
+                ],
+                serviceNumber: [
+                    "LINEA[\\s:]+([0-9]+)",
+                    "NÚMERO[\\s:]+([0-9]+)",
+                    "CUENTA[\\s:]+([0-9]+)"
+                ]
+            )
+            
+        case .unknown:
+            return ReceiptPatterns(
+                total: [
+                    "TOTAL[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
+                    "\\$([0-9,]+(?:\\.[0-9]{2})?)"
+                ],
+                consumption: [],
+                unit: nil,
+                dueDate: [],
+                serviceNumber: []
+            )
+        }
+    }
+    
+    /// Valida que los datos extraídos sean coherentes
+    private func validateExtraction(total: String?, consumption: String?, type: ReceiptType) -> Bool {
+        // Validar que el total sea un número válido
+        guard let total = total,
+              let totalValue = Double(total.replacingOccurrences(of: ",", with: "")),
+              totalValue > 0,
+              totalValue < 100000 else { // Límite razonable para recibos
+            return false
+        }
+        
+        // Si hay consumo, validar que sea razonable según el tipo
+        if let consumption = consumption,
+           let consumptionValue = Double(consumption.replacingOccurrences(of: ",", with: "")) {
+            switch type {
+            case .electricity:
+                // Consumo típico de electricidad: 50-3000 kWh
+                if consumptionValue < 10 || consumptionValue > 5000 {
+                    return false
+                }
+            case .water:
+                // Consumo típico de agua: 5-500 m³
+                if consumptionValue < 1 || consumptionValue > 1000 {
+                    return false
+                }
+            case .gas:
+                // Consumo típico de gas: 1-500 m³
+                if consumptionValue < 1 || consumptionValue > 1000 {
+                    return false
+                }
+            default:
+                break
+            }
+        }
+        
+        return true
+    }
+    
     private func extractReceiptInfo(from text: String) {
-        // 1. TOTAL A PAGAR
-        let totalPatterns = [
-            "TOTAL A PAGAR[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
-            "Total a Pagar[\\s:]+\\$?([0-9,]+(?:\\.[0-9]{2})?)",
-            "TOTAL DEL MES[\\s:]+([0-9,]+(?:\\.[0-9]{2})?)",
-            "\\$([0-9,]+(?:\\.[0-9]{2})?)[\\s]*\\((?:TRECIENTOS|PESOS|CUATROCIENTOS|QUINIENTOS|SEISCIENTOS)"
-        ]
+        // PASO 1: Clasificar el tipo de recibo automáticamente
+        let (receiptType, confidence) = classifyReceiptType(from: text)
         
-        // 2. FECHA LÍMITE DE PAGO
-        let dueDatePatterns = [
-            "LIMITE DE PAGO[\\s:]+([0-9]{1,2}\\s+[A-Z]{3}\\s+[0-9]{2,4})",
-            "VENCIMIENTO[\\s:]+([0-9]{2}/[A-Z]{3}/[0-9]{4})",
-            "Fecha Limite[\\s:]+([0-9]{1,2}[A-Za-z]{3}[0-9]{2})",
-            "FECHA LIMITE[\\s:]+([0-9]{1,2}/[0-9]{2}/[0-9]{4})"
-        ]
+        // PASO 2: Obtener patrones específicos para este tipo
+        let patterns = getPatterns(for: receiptType)
         
-        // 3. FECHA DE CORTE
+        // PASO 3: Extraer información usando los patrones específicos
+        let total = extractFirst(from: text, patterns: patterns.total)
+        let dueDate = extractFirst(from: text, patterns: patterns.dueDate)
+        let consumption = extractFirst(from: text, patterns: patterns.consumption)
+        let serviceNumber = extractFirst(from: text, patterns: patterns.serviceNumber)
+        
+        // PASO 4: Fechas adicionales (comunes a todos los tipos)
         let cutoffDatePatterns = [
             "CORTE A PARTIR[\\s:]+([0-9]{1,2}\\s+[A-Z]{3}\\s+[0-9]{2,4})",
             "MES FACTURADO[\\s:]+([A-Z]{3}/[0-9]{4})",
             "PERIODO DE CONSUMO[\\s:]+([0-9]{2}/[A-Z]{3}/[0-9]{4}\\s+a\\s+[0-9]{2}/[A-Z]{3}/[0-9]{4})",
             "Factura[\\s:]+([0-9]{1,2}[A-Za-z]{3}[0-9]{2})"
         ]
-        
-        // 4. CONSUMO (cantidad)
-        let consumptionPatterns = [
-            "CONSUMO[\\s:]+([0-9,]+)",
-            "Suma[\\s:]+([0-9,]+)",
-            "TOTAL CONSUMIDO[\\s:]+([0-9,]+)",
-            "Total periodo[\\s:]+([0-9,]+)"
-        ]
-        
-        // 5. UNIDAD DE CONSUMO
-        let unitPatterns = [
-            "Energía[\\s]*\\(([^)]+)\\)",
-            "consumo[\\s]*\\(([^)]+)\\)",
-            "(kWh|m³|m3|KWH|M3)"
-        ]
-        
-        // 6. COMPAÑÍA
-        var company: String?
-        if text.contains("CFE") || text.contains("Comisión Federal de Electricidad") {
-            company = "CFE"
-        } else if text.contains("NATURGY") || text.contains("Naturgy") {
-            company = "Naturgy"
-        } else if text.contains("SADM") || text.contains("Servicios de Agua") || text.contains("INMOB. PLANALVA") {
-            company = "SADM"
-        } else if text.contains("TELMEX") {
-            company = "Telmex"
-        } else if text.contains("TELCEL") {
-            company = "Telcel"
-        }
-        
-        // 7. NÚMERO DE SERVICIO
-        let servicePatterns = [
-            "NO\\. DE SERVICIO[\\s:]+([0-9]+)",
-            "N\\.I\\.S\\.:[\\s]+([0-9-]+)",
-            "No Certificado[\\s:]+([A-Z0-9]+)",
-            "NUMERO DE SERVICIO[\\s:]+([0-9]+)"
-        ]
-        
-        // Extracción con los patrones
-        let total = extractFirst(from: text, patterns: totalPatterns)
-        let dueDate = extractFirst(from: text, patterns: dueDatePatterns)
         let cutoffDate = extractFirst(from: text, patterns: cutoffDatePatterns)
-        let consumption = extractFirst(from: text, patterns: consumptionPatterns)
-        let unit = extractFirst(from: text, patterns: unitPatterns)
-        let serviceNumber = extractFirst(from: text, patterns: servicePatterns)
         
-        // Determinar unidad basada en compañía si no se encuentra
-        let finalUnit = unit ?? (company == "CFE" ? "kWh" : company == "SADM" ? "m³" : company == "Naturgy" ? "m³" : nil)
+        // PASO 5: Detectar compañía específica
+        let company = detectCompany(from: text, type: receiptType)
         
-        if let total = total {
-            let receipt = Receipt(
-                totalAmount: total,
-                dueDate: dueDate,
-                cutoffDate: cutoffDate,
-                billingPeriod: nil,
-                consumptionAmount: consumption,
-                consumptionUnit: finalUnit,
-                serviceNumber: serviceNumber,
-                company: company,
-                rawText: text
-            )
-            
-            DispatchQueue.main.async {
-                self.currentReceipt = receipt
-                // NO guardar aquí, solo mostrar el resumen
-                self.showResult = true
-                self.isScanning = false
-            }
+        // PASO 6: Determinar unidad de consumo
+        let finalUnit = patterns.unit ?? detectUnit(from: text)
+        
+        // PASO 7: Validar que tengamos al menos el total
+        guard let total = total else {
+            print("WARNING: No se pudo extraer el total del recibo")
+            return
         }
+        
+        // Validar que los datos extraídos sean coherentes
+        let isValid = validateExtraction(total: total, consumption: consumption, type: receiptType)
+        if !isValid {
+            print("WARNING: Validación fallida para recibo tipo \(receiptType.rawValue) - procesando de todos modos")
+        }
+        
+        // PASO 8: Crear el recibo con toda la información
+        let receipt = Receipt(
+            type: receiptType,
+            confidence: confidence,
+            totalAmount: total,
+            dueDate: dueDate,
+            cutoffDate: cutoffDate,
+            billingPeriod: nil,
+            consumptionAmount: consumption,
+            consumptionUnit: finalUnit,
+            serviceNumber: serviceNumber,
+            company: company,
+            rawText: text
+        )
+        
+        print("SUCCESS: Recibo detectado: \(receiptType.rawValue) con confianza \(String(format: "%.1f%%", confidence * 100))")
+        
+        DispatchQueue.main.async {
+            self.currentReceipt = receipt
+            self.showResult = true
+            self.isScanning = false
+        }
+    }
+    
+    /// Detecta la compañía específica del recibo
+    private func detectCompany(from text: String, type: ReceiptType) -> String? {
+        let upperText = text.uppercased()
+        
+        switch type {
+        case .electricity:
+            if upperText.contains("CFE") || upperText.contains("COMISIÓN FEDERAL") {
+                return "CFE"
+            }
+        case .water:
+            if upperText.contains("SADM") {
+                return "SADM"
+            } else if upperText.contains("AGUA") {
+                return "Servicios de Agua"
+            }
+        case .gas:
+            if upperText.contains("NATURGY") {
+                return "Naturgy"
+            } else if upperText.contains("GAS NATURAL") {
+                return "Gas Natural"
+            }
+        case .internet:
+            if upperText.contains("TELMEX") {
+                return "Telmex"
+            } else if upperText.contains("TOTALPLAY") {
+                return "Totalplay"
+            } else if upperText.contains("IZZI") {
+                return "Izzi"
+            }
+        case .phone:
+            if upperText.contains("TELCEL") {
+                return "Telcel"
+            } else if upperText.contains("MOVISTAR") {
+                return "Movistar"
+            } else if upperText.contains("AT&T") {
+                return "AT&T"
+            }
+        case .unknown:
+            break
+        }
+        
+        return nil
+    }
+    
+    /// Detecta la unidad de consumo del texto
+    private func detectUnit(from text: String) -> String? {
+        let upperText = text.uppercased()
+        
+        if upperText.contains("KWH") || upperText.contains("KILOWATT") {
+            return "kWh"
+        } else if upperText.contains("M³") || upperText.contains("M3") || upperText.contains("METROS CUBICOS") {
+            return "m³"
+        } else if upperText.contains("MBPS") || upperText.contains("GB") {
+            return "GB"
+        }
+        
+        return nil
     }
     
     // Función auxiliar para extraer primer match
@@ -253,11 +494,23 @@ struct ReceiptCardView: View {
             // Contenido del recibo
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top) {
-                    // Compañía
-                    if let company = receipt.company {
-                        Text(company)
-                            .font(.system(size: 22, weight: .semibold, design: .rounded))
-                            .foregroundColor(Color(UIColor.label))
+                    // Tipo de recibo con ícono
+                    HStack(spacing: 6) {
+                        Image(systemName: receipt.type.icon)
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(getTypeColor(receipt.type))
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(receipt.type.rawValue)
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(Brand.Primary.gray)
+                            
+                            if let company = receipt.company {
+                                Text(company)
+                                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                                    .foregroundColor(Color(UIColor.label))
+                            }
+                        }
                     }
                     
                     Spacer()
@@ -297,13 +550,26 @@ struct ReceiptCardView: View {
                 // Consumo con ícono
                 if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
                     HStack(spacing: 4) {
-                        Image(systemName: getConsumptionIcon(for: receipt.company))
+                        Image(systemName: receipt.type.icon)
                             .font(.system(size: 12))
                             .foregroundColor(Brand.Primary.gray)
                         
                         Text("\(amount) \(unit)")
                             .font(.brandCaption())
                             .foregroundColor(Brand.Primary.gray)
+                    }
+                }
+                
+                // Indicador de confianza (opcional, solo si es baja)
+                if receipt.confidence < 0.7 {
+                    HStack(spacing: 4) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(.orange)
+                        
+                        Text("Verificar datos")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.orange)
                     }
                 }
             }
@@ -315,19 +581,19 @@ struct ReceiptCardView: View {
         .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
     }
     
-    // Helper para obtener el ícono según la compañía
-    private func getConsumptionIcon(for company: String?) -> String {
-        guard let company = company else { return "bolt.fill" }
-        
-        switch company.uppercased() {
-        case "CFE":
-            return "bolt.fill"
-        case "SADM", "NATURGY":
-            return "drop.fill"
-        case "TELMEX", "TELCEL":
-            return "antenna.radiowaves.left.and.right"
-        default:
-            return "bolt.fill"
+    // Helper para obtener el color según el tipo de recibo
+    private func getTypeColor(_ type: ReceiptType) -> Color {
+        switch type {
+        case .electricity:
+            return .yellow
+        case .water:
+            return .blue
+        case .gas:
+            return .orange
+        case .internet, .phone:
+            return .purple
+        case .unknown:
+            return .gray
         }
     }
 }

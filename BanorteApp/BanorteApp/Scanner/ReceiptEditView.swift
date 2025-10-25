@@ -13,6 +13,7 @@ struct ReceiptEditView: View {
     @Environment(\.dismiss) var dismiss
     
     // Estados para los campos editables
+    @State private var selectedType: ReceiptType
     @State private var totalAmount: String
     @State private var dueDate: Date
     @State private var cutoffDate: Date
@@ -30,6 +31,7 @@ struct ReceiptEditView: View {
         formatter.dateFormat = "dd MMM yy"
         formatter.locale = Locale(identifier: "es_MX")
         
+        _selectedType = State(initialValue: receipt.type)
         _totalAmount = State(initialValue: receipt.totalAmount)
         
         if let dueDateStr = receipt.dueDate,
@@ -55,6 +57,19 @@ struct ReceiptEditView: View {
     var body: some View {
         NavigationView {
             Form {
+                // Tipo de recibo
+                Section(header: Text("Tipo de Recibo")) {
+                    Picker("Tipo", selection: $selectedType) {
+                        ForEach(ReceiptType.allCases, id: \.self) { type in
+                            HStack {
+                                Image(systemName: type.icon)
+                                Text(type.rawValue)
+                            }
+                            .tag(type)
+                        }
+                    }
+                }
+                
                 // Pago
                 Section(header: Text("Pago")) {
                     HStack {
@@ -139,7 +154,12 @@ struct ReceiptEditView: View {
         formatter.dateFormat = "dd MMM yy"
         formatter.locale = Locale(identifier: "es_MX")
         
+        // Si el tipo cambió, reducir la confianza
+        let confidence = selectedType == originalReceipt.type ? originalReceipt.confidence : 0.5
+        
         let updatedReceipt = Receipt(
+            type: selectedType,
+            confidence: confidence,
             totalAmount: totalAmount,
             dueDate: formatter.string(from: dueDate),
             cutoffDate: formatter.string(from: cutoffDate),
@@ -158,6 +178,8 @@ struct ReceiptEditView: View {
 #Preview {
     ReceiptEditView(
         receipt: Receipt(
+            type: .electricity,
+            confidence: 0.95,
             totalAmount: "353",
             dueDate: "16 JUN 20",
             cutoffDate: "17 JUN 20",
