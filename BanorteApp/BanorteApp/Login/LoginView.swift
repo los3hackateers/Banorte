@@ -13,106 +13,105 @@ struct LoginView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var showAlert = false
-    @State private var showRegister = false
     
     var body: some View {
         ZStack {
+            // Background
+            Brand.Primary.red
+                .ignoresSafeArea()
             
-            LinearGradient(
-                colors: [
-                    Brand.Primary.gray.opacity(0.2),
-                    Brand.Primary.red.opacity(1.0)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-            
-            VStack(spacing: 20) {
-                Spacer()
-                
-                Image("Logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 220, height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 10)
-                
-                Spacer()
-                
-                Text("Log into\nyour account")
-                    .font(.brandTitle())
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 40)
-                    .padding(.bottom, 10)
-                    .foregroundColor(Brand.Primary.white)
-                
-                TextField("Email", text: $email)
-                    .textFieldStyle(.roundedBorder)
-                    .keyboardType(.emailAddress)
-                    .autocapitalization(.none)
-                    .padding(.horizontal, 40)
-                    .frame(maxWidth: 400)
-                
-                SecureField("Password", text: $password)
-                    .textFieldStyle(.roundedBorder)
-                    .padding(.horizontal, 40)
-                    .frame(maxWidth: 400)
-                
-                Button(action: {
-                    login()
-                }) {
-                    Text("Continue")
-                        .font(.brandButton())
-                        .foregroundColor(.black)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(
-                            (email.isEmpty || password.isEmpty)
-                            ? Brand.Primary.gray
-                            : Brand.Primary.white
-                        )
-                        .cornerRadius(12)
-                        .shadow(radius: 3)
-                        .padding(.horizontal, 40)
-                        .padding(.top, 10)
-                }
-                .disabled(email.isEmpty || password.isEmpty)
-                
-                Spacer()
-                
-                VStack(spacing: 4) {
-                    Text("Don't have an account?")
-                        .font(.brandCaption())
-                        .foregroundColor(Brand.Primary.white.opacity(0.9))
-                    Button("Register here") {
-                        showRegister = true
+            ScrollView {
+                VStack(spacing: 30) {
+                    Spacer()
+                        .frame(height: 40)
+                    
+                    // Logo Card
+                    VStack(spacing: 10) {
+                        Image("Logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 220, height: 120)
                     }
-                    .font(.brandCaption())
-                    .bold()
-                    .foregroundColor(Brand.Primary.white)
+                    .padding(30)
+                    .frame(maxWidth: .infinity)
+                    .background(Brand.Primary.white)
+                    .cornerRadius(20)
+                    .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+                    .padding(.horizontal, 40)
+                    
+                    // Login Card
+                    VStack(spacing: 25) {
+                        Text("Bienvenido")
+                            .font(.brandTitle())
+                            .foregroundColor(Brand.Primary.red)
+                            .padding(.top, 30)
+                        
+                        Text("Inicia sesión en tu cuenta")
+                            .font(.brandBody())
+                            .foregroundColor(Brand.Primary.gray)
+                            .padding(.bottom, 10)
+                        
+                        
+                        VStack(spacing: 15) {
+                            TextField("Correo", text: $email)
+                                .textFieldStyle(.roundedBorder)
+                                .keyboardType(.emailAddress)
+                                .autocapitalization(.none)
+                                .font(.brandTextField())
+                            
+                            SecureField("Contraseña", text: $password)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.brandTextField())
+                        }
+                        .padding(.horizontal, 30)
+                        
+                        Button(action: {
+                            login()
+                        }) {
+                            Text("Continuar")
+                                .font(.brandButton())
+                                .foregroundColor(Brand.Primary.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 15)
+                                .background(
+                                    (email.isEmpty || password.isEmpty)
+                                    ? Color(hex: "#CFD2D3")
+                                    : Brand.Primary.red
+                                )
+                                .cornerRadius(12)
+                        }
+                        .disabled(email.isEmpty || password.isEmpty)
+                        .padding(.horizontal, 30)
+                        .padding(.bottom, 20)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background(Brand.Primary.white)
+                    .cornerRadius(20)
+                    .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+                    .padding(.horizontal, 40)
+                    
+                    // Additional spacing at bottom
+                    Spacer()
+                        .frame(height: 20)
                 }
-                .padding(.bottom, 20)
+                .padding(.bottom, 40)
             }
-            .padding()
         }
-        .alert("Invalid credentials", isPresented: $showAlert) {
+        .alert("Credenciales Inválidas", isPresented: $showAlert) {
             Button("OK", role: .cancel) { }
-        }
-        .fullScreenCover(isPresented: $showRegister) {
-            RegisterView()
-                .environmentObject(session)
+        } message: {
+            Text("Por favor verifica tus credenciales e intenta nuevamente.")
         }
     }
     
     private func login() {
-        // For testing purposes, accept any email/password combination
-        // In a real app, this would make an API call to your backend
+        // TODO: Connect to backend/database to authenticate users
+        // This is a placeholder for frontend-only development
         
         print("-> Attempt login with email: \(email)")
         
         // Simple test login - accept any non-empty email and password
+        // Replace this with actual API call when backend is ready
         if !email.isEmpty && !password.isEmpty {
             session.login(email: email, password: password)
         } else {
