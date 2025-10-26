@@ -12,29 +12,22 @@ struct SavingsDashboardView: View {
     @EnvironmentObject var session: SessionManager
     @State private var savingsData: [SavingsMonth] = []
     @State private var isLoading = true
-    
     private var currentBalance: Double {
         session.currentUser?.saldoCuenta ?? 0.0
     }
-    
     private var savingsGoal: Double = 50000.0
-    
     private var savingsProgress: Double {
         min(currentBalance / savingsGoal, 1.0)
     }
-    
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                // Header con saldo actual
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Tu Ahorro")
                         .font(.system(size: 28, weight: .bold))
-                    
                     Text(session.currentUser?.formattedBalance ?? "$0.00")
                         .font(.system(size: 42, weight: .bold))
                         .foregroundColor(Brand.Primary.red)
-                    
                     Text("Saldo actual en cuenta")
                         .font(.brandCaption())
                         .foregroundColor(Brand.Primary.gray)
@@ -42,17 +35,14 @@ struct SavingsDashboardView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
-                
                 if isLoading {
                     ProgressView()
                         .frame(height: 200)
                 } else {
-                    // Gráfica de progreso
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Progreso de Ahorro")
                             .font(.system(size: 18, weight: .semibold))
                             .padding(.horizontal, 20)
-                        
                         Chart {
                             ForEach(savingsData) { item in
                                 LineMark(
@@ -63,7 +53,6 @@ struct SavingsDashboardView: View {
                                 .lineStyle(StrokeStyle(lineWidth: 3))
                                 .symbol(Circle().strokeBorder(lineWidth: 2))
                                 .interpolationMethod(.catmullRom)
-                                
                                 AreaMark(
                                     x: .value("Mes", item.month),
                                     y: .value("Ahorro", item.amount)
@@ -87,12 +76,9 @@ struct SavingsDashboardView: View {
                         .cornerRadius(12)
                         .padding(.horizontal, 20)
                     }
-                    
-                    // Meta de ahorro
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Meta de Ahorro")
                             .font(.system(size: 18, weight: .semibold))
-                        
                         VStack(spacing: 12) {
                             HStack {
                                 Text("Objetivo: $\(Int(savingsGoal))")
@@ -102,13 +88,11 @@ struct SavingsDashboardView: View {
                                     .font(.system(size: 18, weight: .bold))
                                     .foregroundColor(Brand.Accent.positive)
                             }
-                            
                             GeometryReader { geometry in
                                 ZStack(alignment: .leading) {
                                     RoundedRectangle(cornerRadius: 10)
                                         .fill(Brand.Primary.gray.opacity(0.2))
                                         .frame(height: 20)
-                                    
                                     RoundedRectangle(cornerRadius: 10)
                                         .fill(
                                             LinearGradient(
@@ -122,7 +106,6 @@ struct SavingsDashboardView: View {
                                 }
                             }
                             .frame(height: 20)
-                            
                             HStack {
                                 Text("Ahorro actual")
                                 Spacer()
@@ -136,8 +119,6 @@ struct SavingsDashboardView: View {
                         .cornerRadius(12)
                     }
                     .padding(.horizontal, 20)
-                    
-                    // Estadísticas
                     HStack(spacing: 16) {
                         StatCard(
                             title: "Ahorro Promedio",
@@ -145,7 +126,6 @@ struct SavingsDashboardView: View {
                             icon: "chart.line.uptrend.xyaxis",
                             color: Brand.Accent.positive
                         )
-                        
                         StatCard(
                             title: "Meta Restante",
                             value: "$\(Int(max(savingsGoal - currentBalance, 0)))",
@@ -154,12 +134,9 @@ struct SavingsDashboardView: View {
                         )
                     }
                     .padding(.horizontal, 20)
-                    
-                    // Proyección
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Proyección")
                             .font(.system(size: 18, weight: .semibold))
-                        
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Image(systemName: "lightbulb.fill")
@@ -167,7 +144,6 @@ struct SavingsDashboardView: View {
                                 Text("Al ritmo actual alcanzarás tu meta en:")
                                     .font(.brandBody())
                             }
-                            
                             let monthsToGoal = calculateMonthsToGoal()
                             Text("\(monthsToGoal) meses")
                                 .font(.system(size: 24, weight: .bold))
@@ -188,12 +164,8 @@ struct SavingsDashboardView: View {
             await loadSavingsData()
         }
     }
-    
     private func loadSavingsData() async {
-        // Simular carga de datos
         try? await Task.sleep(nanoseconds: 500_000_000)
-        
-        // TODO: Calcular datos reales desde el historial
         savingsData = [
             SavingsMonth(month: "Ene", amount: 3200),
             SavingsMonth(month: "Feb", amount: 3800),
@@ -204,18 +176,14 @@ struct SavingsDashboardView: View {
         ]
         isLoading = false
     }
-    
     private func calculateMonthsToGoal() -> Int {
         guard !savingsData.isEmpty else { return 0 }
-        
         let avgSavings = savingsData.map { $0.amount }.reduce(0, +) / Double(savingsData.count)
         let remaining = max(savingsGoal - currentBalance, 0)
-        
         if avgSavings <= 0 {
             return 0
         }
-        
-        return Int(ceil(remaining / (avgSavings * 0.1))) // Estimación conservadora
+        return Int(ceil(remaining / (avgSavings * 0.1)))
     }
 }
 

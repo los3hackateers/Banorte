@@ -12,22 +12,17 @@ struct SavedReceiptDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var receipt: Receipt
     @State private var showEditView = false
-    
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Detalle del Recibo")
                     .font(.title2)
                     .bold()
-                
                 Divider()
-                
-                // Tipo de recibo detectado
                 HStack(spacing: 12) {
                     Image(systemName: receipt.type.icon)
                         .font(.system(size: 32, weight: .semibold))
                         .foregroundColor(getTypeColor(receipt.type))
-                    
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Tipo de Recibo")
                             .font(.caption)
@@ -36,20 +31,16 @@ struct SavedReceiptDetailView: View {
                             .font(.title3)
                             .fontWeight(.bold)
                     }
-                    
                     Spacer()
                 }
                 .padding()
                 .background(Color(UIColor.secondarySystemGroupedBackground))
                 .cornerRadius(12)
-                
-                // Información Financiera
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Pago")
                         .font(.brandHeader())
                         .foregroundColor(Brand.Primary.red)
                         .padding(.top, 8)
-                    
                     HStack {
                         Text("Total a Pagar")
                             .font(.brandBody())
@@ -60,15 +51,12 @@ struct SavedReceiptDetailView: View {
                             .bold()
                     }
                 }
-                
-                // Fechas
                 if receipt.dueDate != nil || receipt.cutoffDate != nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Fechas")
                             .font(.brandHeader())
                             .foregroundColor(Brand.Primary.red)
                             .padding(.top, 8)
-                        
                         if let dueDate = receipt.dueDate {
                             HStack {
                                 Text("Límite de Pago")
@@ -93,15 +81,12 @@ struct SavedReceiptDetailView: View {
                         }
                     }
                 }
-                
-                // Consumo
                 if receipt.consumptionAmount != nil || receipt.consumptionUnit != nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Consumo")
                             .font(.brandHeader())
                             .foregroundColor(Brand.Primary.red)
                             .padding(.top, 8)
-                        
                         if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
                             HStack {
                                 Text("Cantidad Consumida")
@@ -125,15 +110,12 @@ struct SavedReceiptDetailView: View {
                         }
                     }
                 }
-                
-                // Servicio
                 if receipt.company != nil || receipt.serviceNumber != nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Servicio")
                             .font(.brandHeader())
                             .foregroundColor(Brand.Primary.red)
                             .padding(.top, 8)
-                        
                         if let company = receipt.company {
                             HStack {
                                 Text("Compañía")
@@ -158,14 +140,11 @@ struct SavedReceiptDetailView: View {
                         }
                     }
                 }
-                
-                // Metadata
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Información")
                         .font(.brandHeader())
                         .foregroundColor(Brand.Primary.red)
                         .padding(.top, 8)
-                    
                     HStack {
                         Text("Fecha de Escaneo")
                             .font(.brandBody())
@@ -176,10 +155,7 @@ struct SavedReceiptDetailView: View {
                             .bold()
                     }
                 }
-                
                 Spacer()
-                
-                // Botón "Editar Manualmente"
                 Button(action: {
                     showEditView = true
                 }) {
@@ -205,8 +181,6 @@ struct SavedReceiptDetailView: View {
             }
         }
     }
-    
-    // Helper para obtener el color según el tipo de recibo
     private func getTypeColor(_ type: ReceiptType) -> Color {
         switch type {
         case .electricity:
@@ -237,7 +211,6 @@ struct SavedReceiptDetailView: View {
         serviceNumber: "123456789100",
         company: "CFE"
     )
-    
     return NavigationView {
         SavedReceiptDetailView(receipt: receipt)
     }

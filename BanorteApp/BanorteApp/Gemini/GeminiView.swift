@@ -9,7 +9,6 @@ import SwiftUI
 
 struct GeminiView: View {
     @StateObject private var viewModel = GeminiViewModel()
-    
     var body: some View {
         NavigationView {
             ZStack {
@@ -27,15 +26,12 @@ struct GeminiView: View {
                             if !response.recommendations.isEmpty {
                                 RecommendationsSection(recommendations: response.recommendations)
                             }
-                            
                             if !response.insights.isEmpty {
                                 InsightsSection(insights: response.insights)
                             }
-                            
                             if let reward = response.reward, !reward.isEmpty {
                                 RewardSection(reward: reward)
                             }
-                            
                             if response.insights.isEmpty && response.recommendations.isEmpty && response.reward == nil {
                                 EmptyStateView()
                             }
@@ -81,13 +77,11 @@ struct GeminiView: View {
 
 struct RecommendationsSection: View {
     let recommendations: [String]
-    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Recomendaciones")
                 .font(.brandHeader())
                 .foregroundColor(Brand.Primary.red)
-            
             ForEach(recommendations.indices, id: \.self) { index in
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(index + 1)")
@@ -96,7 +90,6 @@ struct RecommendationsSection: View {
                         .frame(width: 28, height: 28)
                         .background(Brand.Primary.red)
                         .clipShape(Circle())
-                    
                     Text(recommendations[index])
                         .font(.brandBody())
                         .foregroundColor(.primary)
@@ -112,19 +105,16 @@ struct RecommendationsSection: View {
 
 struct InsightsSection: View {
     let insights: [String]
-    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Insights")
                 .font(.brandHeader())
                 .foregroundColor(Brand.Primary.red)
-            
             ForEach(insights.indices, id: \.self) { index in
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "lightbulb.fill")
                         .foregroundColor(Brand.Primary.red)
                         .frame(width: 28)
-                    
                     Text(insights[index])
                         .font(.brandBody())
                         .foregroundColor(.primary)
@@ -140,22 +130,18 @@ struct InsightsSection: View {
 
 struct RewardSection: View {
     let reward: String
-    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: "gift.fill")
                     .foregroundColor(Brand.Primary.red)
-                
                 Text("Recompensa")
                     .font(.brandHeader())
                     .foregroundColor(Brand.Primary.red)
             }
-            
             HStack {
                 Image(systemName: "star.fill")
                     .foregroundColor(.yellow)
-                
                 Text(reward)
                     .font(.brandBody())
                     .foregroundColor(.primary)
@@ -184,11 +170,9 @@ struct EmptyStateView: View {
             Image(systemName: "sparkles")
                 .font(.system(size: 60))
                 .foregroundColor(Brand.Primary.red.opacity(0.5))
-            
             Text("No hay insights disponibles")
                 .font(.brandHeader())
                 .foregroundColor(.secondary)
-            
             Text("Intenta refrescar o contacta soporte")
                 .font(.brandCaption())
                 .foregroundColor(.secondary)
@@ -200,23 +184,19 @@ struct EmptyStateView: View {
 struct ErrorView: View {
     let message: String
     let onRetry: () -> Void
-    
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: 60))
                 .foregroundColor(.orange)
-            
             Text("Error")
                 .font(.brandHeader())
                 .foregroundColor(.primary)
-            
             Text(message)
                 .font(.brandBody())
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
-            
             Button(action: onRetry) {
                 Text("Reintentar")
                     .font(.brandButton())

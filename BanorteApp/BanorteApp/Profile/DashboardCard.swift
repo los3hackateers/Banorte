@@ -14,38 +14,29 @@ struct DashboardCard<Destination: View>: View {
     let color: Color
     let subtitle: String
     let destination: () -> Destination
-    
     var body: some View {
         NavigationLink(destination: destination) {
             HStack(spacing: 16) {
-                // Ícono
                 ZStack {
                     Circle()
                         .fill(color.opacity(0.15))
                         .frame(width: 50, height: 50)
-                    
                     Image(systemName: icon)
                         .font(.system(size: 22))
                         .foregroundColor(color)
                 }
-                
-                // Contenido
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.brandCaption())
                         .foregroundColor(Brand.Primary.gray)
-                    
                     Text(value)
                         .font(.system(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(Color(UIColor.label))
-                    
                     Text(subtitle)
                         .font(.system(size: 11))
                         .foregroundColor(Brand.Primary.gray)
                 }
-                
                 Spacer()
-                
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(Brand.Primary.gray.opacity(0.5))

@@ -13,7 +13,6 @@ struct ReceiptDetailView: View {
     let onRescan: () -> Void
     @Environment(\.dismiss) var dismiss
     @State private var showEditView = false
-    
     var body: some View {
         NavigationView {
             ScrollView {
@@ -21,15 +20,11 @@ struct ReceiptDetailView: View {
                     Text("Recibo Escaneado")
                         .font(.title2)
                         .bold()
-                    
                     Divider()
-                    
-                    // Tipo de recibo detectado
                     HStack(spacing: 12) {
                         Image(systemName: receipt.type.icon)
                             .font(.system(size: 32, weight: .semibold))
                             .foregroundColor(getTypeColor(receipt.type))
-                        
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Tipo de Recibo")
                                 .font(.caption)
@@ -38,18 +33,13 @@ struct ReceiptDetailView: View {
                                 .font(.title3)
                                 .fontWeight(.bold)
                         }
-                        
                         Spacer()
                     }
                     .padding()
                     .background(Color(UIColor.secondarySystemGroupedBackground))
                     .cornerRadius(12)
-                    
-                    // Información Financiera
                     SectionHeader(title: "Pago")
                     InfoRow(label: "Total a Pagar", value: "$\(receipt.totalAmount)")
-                    
-                    // Fechas
                     if receipt.dueDate != nil || receipt.cutoffDate != nil {
                         SectionHeader(title: "Fechas")
                         if let dueDate = receipt.dueDate {
@@ -59,8 +49,6 @@ struct ReceiptDetailView: View {
                             InfoRow(label: "Fecha de Corte", value: cutoffDate)
                         }
                     }
-                    
-                    // Consumo
                     if receipt.consumptionAmount != nil || receipt.consumptionUnit != nil {
                         SectionHeader(title: "Consumo")
                         if let amount = receipt.consumptionAmount, let unit = receipt.consumptionUnit {
@@ -69,8 +57,6 @@ struct ReceiptDetailView: View {
                             InfoRow(label: "Cantidad Consumida", value: amount)
                         }
                     }
-                    
-                    // Servicio
                     if receipt.company != nil || receipt.serviceNumber != nil {
                         SectionHeader(title: "Servicio")
                         if let company = receipt.company {
@@ -80,10 +66,7 @@ struct ReceiptDetailView: View {
                             InfoRow(label: "Número de Servicio", value: serviceNumber)
                         }
                     }
-                    
                     Spacer()
-                    
-                    // Botón "Editar Manualmente"
                     Button(action: {
                         showEditView = true
                     }) {
@@ -99,8 +82,6 @@ struct ReceiptDetailView: View {
                         .cornerRadius(12)
                         .shadow(color: Brand.Primary.gray.opacity(0.3), radius: 5, x: 0, y: 2)
                     }
-                    
-                    // Botón "Volver a Escanear"
                     Button(action: {
                         onRescan()
                         dismiss()
@@ -117,8 +98,6 @@ struct ReceiptDetailView: View {
                         .cornerRadius(12)
                         .shadow(color: Brand.Accent.warning.opacity(0.3), radius: 5, x: 0, y: 2)
                     }
-                    
-                    // Botón "Guardar"
                     Button(action: {
                         onSave()
                         dismiss()
@@ -148,13 +127,10 @@ struct ReceiptDetailView: View {
             }
             .sheet(isPresented: $showEditView) {
                 ReceiptEditView(receipt: receipt) {
-                    // Los cambios se aplican automáticamente al objeto
                 }
             }
         }
     }
-    
-    // Helper para obtener el color según el tipo de recibo
     private func getTypeColor(_ type: ReceiptType) -> Color {
         switch type {
         case .electricity:
@@ -173,7 +149,6 @@ struct ReceiptDetailView: View {
 
 struct SectionHeader: View {
     let title: String
-    
     var body: some View {
         Text(title)
             .font(.brandHeader())
@@ -185,7 +160,6 @@ struct SectionHeader: View {
 struct InfoRow: View {
     let label: String
     let value: String
-    
     var body: some View {
         HStack {
             Text(label)
@@ -211,7 +185,6 @@ struct InfoRow: View {
         serviceNumber: "123456789100",
         company: "CFE"
     )
-    
     return ReceiptDetailView(
         receipt: $receipt,
         onSave: {

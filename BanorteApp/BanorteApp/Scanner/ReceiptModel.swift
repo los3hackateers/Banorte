@@ -8,7 +8,6 @@
 import Foundation
 import SwiftData
 
-// MARK: - Receipt Type Enum
 enum ReceiptType: String, Codable, CaseIterable {
     case electricity = "Luz"
     case water = "Agua"
@@ -16,7 +15,6 @@ enum ReceiptType: String, Codable, CaseIterable {
     case internet = "Internet"
     case phone = "Teléfono"
     case unknown = "Desconocido"
-    
     var icon: String {
         switch self {
         case .electricity:
@@ -33,7 +31,6 @@ enum ReceiptType: String, Codable, CaseIterable {
             return "doc.text.fill"
         }
     }
-    
     var color: String {
         switch self {
         case .electricity:
@@ -53,40 +50,23 @@ enum ReceiptType: String, Codable, CaseIterable {
 @Model
 class Receipt {
     @Attribute(.unique) var id: UUID
-    
-    // ID de la base de datos
     var consumoId: Int?
-    
-    // Clasificación
     var type: ReceiptType
     var confidence: Double
-    
-    // Datos financieros
     var totalAmount: String
-    
-    // Fechas
     var dueDate: String?
     var cutoffDate: String?
     var billingPeriod: String?
-    
-    // Consumo
     var consumptionAmount: String?
     var consumptionUnit: String?
-    
-    // Información del servicio
     var serviceNumber: String?
     var company: String?
-    
-    // Status del pago (0 = PENDIENTE, 1 = PAGADO)
     var status: Int
     var isPaid: Bool {
         return status == 1
     }
-    
-    // Metadata
     var scannedDate: Date
     var rawText: String
-    
     init(
         type: ReceiptType,
         confidence: Double,

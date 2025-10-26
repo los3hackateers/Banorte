@@ -12,11 +12,9 @@ struct ExpensesDashboardView: View {
     @EnvironmentObject var session: SessionManager
     @State private var monthlyData: [MonthlyExpense] = []
     @State private var isLoading = true
-    
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                // Header
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Gastos Mensuales")
                         .font(.system(size: 28, weight: .bold))
@@ -27,17 +25,14 @@ struct ExpensesDashboardView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
-                
                 if isLoading {
                     ProgressView()
                         .frame(height: 200)
                 } else {
-                    // Gráfica de línea temporal
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Tendencia de Gastos")
                             .font(.system(size: 18, weight: .semibold))
                             .padding(.horizontal, 20)
-                        
                         Chart {
                             ForEach(monthlyData) { item in
                                 LineMark(
@@ -47,7 +42,6 @@ struct ExpensesDashboardView: View {
                                 .foregroundStyle(Brand.Primary.red)
                                 .symbol(Circle().strokeBorder(lineWidth: 2))
                                 .interpolationMethod(.catmullRom)
-                                
                                 AreaMark(
                                     x: .value("Mes", item.month),
                                     y: .value("Gasto", item.amount)
@@ -71,8 +65,6 @@ struct ExpensesDashboardView: View {
                         .cornerRadius(12)
                         .padding(.horizontal, 20)
                     }
-                    
-                    // Estadísticas
                     HStack(spacing: 16) {
                         StatCard(
                             title: "Promedio Mensual",
@@ -80,7 +72,6 @@ struct ExpensesDashboardView: View {
                             icon: "chart.bar.fill",
                             color: Brand.Primary.red
                         )
-                        
                         StatCard(
                             title: "Total Semestre",
                             value: "$\(Int(monthlyData.map { $0.amount }.reduce(0, +)))",
@@ -89,13 +80,10 @@ struct ExpensesDashboardView: View {
                         )
                     }
                     .padding(.horizontal, 20)
-                    
-                    // Gráfica de barras
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Comparativa Mensual")
                             .font(.system(size: 18, weight: .semibold))
                             .padding(.horizontal, 20)
-                        
                         Chart {
                             ForEach(monthlyData) { item in
                                 BarMark(
@@ -131,21 +119,12 @@ struct ExpensesDashboardView: View {
             await loadData()
         }
     }
-    
     private func loadData() async {
-        // Simular carga de datos
         try? await Task.sleep(nanoseconds: 500_000_000)
-        
         guard let userId = session.currentUser?.userId else {
             isLoading = false
             return
         }
-        
-        // TODO: Cargar datos reales de la API
-        // let receipts = try? await APIService.shared.getReceipts(userId: userId)
-        // Procesar receipts para obtener gastos mensuales
-        
-        // Por ahora usar datos de ejemplo
         monthlyData = [
             MonthlyExpense(month: "Ene", amount: 7200),
             MonthlyExpense(month: "Feb", amount: 8100),

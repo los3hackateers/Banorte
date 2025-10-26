@@ -13,7 +13,6 @@ struct ConsumptionMiniCard<Destination: View>: View {
     let icon: String
     let color: Color
     let destination: () -> Destination
-    
     var body: some View {
         NavigationLink(destination: destination) {
             VStack(spacing: 12) {
@@ -21,17 +20,14 @@ struct ConsumptionMiniCard<Destination: View>: View {
                     Circle()
                         .fill(color.opacity(0.15))
                         .frame(width: 45, height: 45)
-                    
                     Image(systemName: icon)
                         .font(.system(size: 20))
                         .foregroundColor(color)
                 }
-                
                 VStack(spacing: 4) {
                     Text(title)
                         .font(.system(size: 11))
                         .foregroundColor(Brand.Primary.gray)
-                    
                     Text(value)
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundColor(Color(UIColor.label))
@@ -58,7 +54,6 @@ struct ConsumptionMiniCard<Destination: View>: View {
             ) {
                 Text("Dashboard de Electricidad")
             }
-            
             ConsumptionMiniCard(
                 title: "Agua",
                 value: "18 m³",

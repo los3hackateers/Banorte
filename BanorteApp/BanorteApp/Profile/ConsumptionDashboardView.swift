@@ -13,12 +13,10 @@ struct ConsumptionDashboardView: View {
     @EnvironmentObject var session: SessionManager
     let consumptionType: ReceiptType
     @Query private var receipts: [Receipt]
-    
     private var filteredReceipts: [Receipt] {
         receipts.filter { $0.type == consumptionType }
             .sorted { $0.scannedDate < $1.scannedDate }
     }
-    
     private var consumptionData: [ConsumptionData] {
         filteredReceipts.compactMap { receipt in
             if let amount = receipt.consumptionAmount,
@@ -34,16 +32,13 @@ struct ConsumptionDashboardView: View {
             return nil
         }
     }
-    
     private var averageConsumption: Double {
         guard !consumptionData.isEmpty else { return 0 }
         return consumptionData.map { $0.consumption }.reduce(0, +) / Double(consumptionData.count)
     }
-    
     private var totalSpent: Double {
         consumptionData.map { $0.amount }.reduce(0, +)
     }
-    
     private var consumptionColor: Color {
         switch consumptionType {
         case .electricity:
@@ -58,17 +53,14 @@ struct ConsumptionDashboardView: View {
             return .gray
         }
     }
-    
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                // Header
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Image(systemName: consumptionType.icon)
                             .font(.system(size: 32))
                             .foregroundColor(consumptionColor)
-                        
                         Text("Consumo de \(consumptionType.rawValue)")
                             .font(.system(size: 24, weight: .bold))
                     }
@@ -79,9 +71,7 @@ struct ConsumptionDashboardView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
-                
                 if !consumptionData.isEmpty {
-                    // Estadísticas principales
                     HStack(spacing: 16) {
                         StatCard(
                             title: "Consumo Promedio",
@@ -89,7 +79,6 @@ struct ConsumptionDashboardView: View {
                             icon: consumptionType.icon,
                             color: consumptionColor
                         )
-                        
                         StatCard(
                             title: "Gasto Total",
                             value: String(format: "$%.0f", totalSpent),
@@ -98,13 +87,10 @@ struct ConsumptionDashboardView: View {
                         )
                     }
                     .padding(.horizontal, 20)
-                    
-                    // Gráfica de consumo
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Historial de Consumo")
                             .font(.system(size: 18, weight: .semibold))
                             .padding(.horizontal, 20)
-                        
                         Chart {
                             ForEach(consumptionData) { item in
                                 LineMark(
@@ -115,7 +101,6 @@ struct ConsumptionDashboardView: View {
                                 .lineStyle(StrokeStyle(lineWidth: 3))
                                 .symbol(Circle().strokeBorder(lineWidth: 2))
                                 .interpolationMethod(.catmullRom)
-                                
                                 PointMark(
                                     x: .value("Periodo", item.period),
                                     y: .value("Consumo", item.consumption)
@@ -132,13 +117,10 @@ struct ConsumptionDashboardView: View {
                         .cornerRadius(12)
                         .padding(.horizontal, 20)
                     }
-                    
-                    // Gráfica de gastos
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Historial de Gastos")
                             .font(.system(size: 18, weight: .semibold))
                             .padding(.horizontal, 20)
-                        
                         Chart {
                             ForEach(consumptionData) { item in
                                 BarMark(
@@ -164,12 +146,9 @@ struct ConsumptionDashboardView: View {
                         .cornerRadius(12)
                         .padding(.horizontal, 20)
                     }
-                    
-                    // Análisis
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Análisis")
                             .font(.system(size: 18, weight: .semibold))
-                        
                         VStack(spacing: 12) {
                             AnalysisRow(
                                 icon: "arrow.up.arrow.down",
@@ -177,18 +156,14 @@ struct ConsumptionDashboardView: View {
                                 value: calculateVariation(),
                                 isPositive: calculateVariation().starts(with: "-")
                             )
-                            
                             Divider()
-                            
                             AnalysisRow(
                                 icon: "calendar",
                                 title: "Último registro",
                                 value: formatDate(filteredReceipts.last?.scannedDate ?? Date()),
                                 isPositive: nil
                             )
-                            
                             Divider()
-                            
                             AnalysisRow(
                                 icon: "chart.bar.fill",
                                 title: "Recibos pendientes",
@@ -201,18 +176,14 @@ struct ConsumptionDashboardView: View {
                         .cornerRadius(12)
                     }
                     .padding(.horizontal, 20)
-                    
                 } else {
-                    // Estado vacío
                     VStack(spacing: 16) {
                         Image(systemName: "chart.bar.xaxis")
                             .font(.system(size: 64))
                             .foregroundColor(Brand.Primary.gray.opacity(0.5))
-                        
                         Text("No hay datos de consumo")
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(Brand.Primary.gray)
-                        
                         Text("Escanea un recibo de \(consumptionType.rawValue) para ver tu historial")
                             .font(.brandCaption())
                             .foregroundColor(Brand.Primary.gray)
@@ -227,20 +198,16 @@ struct ConsumptionDashboardView: View {
         .background(Color(UIColor.systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
     }
-    
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM"
         formatter.locale = Locale(identifier: "es_MX")
         return formatter.string(from: date)
     }
-    
     private func calculateVariation() -> String {
         guard consumptionData.count >= 2 else { return "N/A" }
-        
         let latest = consumptionData.last!.consumption
         let previous = consumptionData[consumptionData.count - 2].consumption
-        
         let variation = ((latest - previous) / previous) * 100
         let sign = variation >= 0 ? "+" : ""
         return "\(sign)\(String(format: "%.1f", variation))%"
@@ -260,20 +227,16 @@ struct AnalysisRow: View {
     let title: String
     let value: String
     let isPositive: Bool?
-    
     var body: some View {
         HStack {
             Image(systemName: icon)
                 .font(.system(size: 16))
                 .foregroundColor(Brand.Primary.gray)
                 .frame(width: 24)
-            
             Text(title)
                 .font(.brandBody())
                 .foregroundColor(Brand.Primary.gray)
-            
             Spacer()
-            
             Text(value)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundColor(

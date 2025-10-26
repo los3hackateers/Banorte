@@ -12,7 +12,6 @@ struct StatCard: View {
     let value: String
     let icon: String
     let color: Color
-    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -21,11 +20,9 @@ struct StatCard: View {
                     .foregroundColor(color)
                 Spacer()
             }
-            
             Text(value)
                 .font(.system(size: 24, weight: .bold))
                 .foregroundColor(Color(UIColor.label))
-            
             Text(title)
                 .font(.brandCaption())
                 .foregroundColor(Brand.Primary.gray)
@@ -46,7 +43,6 @@ struct StatCard: View {
             icon: "chart.bar.fill",
             color: Brand.Primary.red
         )
-        
         StatCard(
             title: "Total Anual",
             value: "$99,840",

@@ -11,14 +11,11 @@ struct PerfilView: View {
     @EnvironmentObject var session: SessionManager
     @State private var showLogoutAlert = false
     @State private var showEditProfile = false
-    
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Header Section con foto, nombre, correo a la izquierda y botón editar a la derecha
                     HStack(alignment: .top, spacing: 16) {
-                        // Profile Image
                         ZStack {
                             Circle()
                                 .fill(
@@ -32,27 +29,20 @@ struct PerfilView: View {
                                     )
                                 )
                                 .frame(width: 80, height: 80)
-                            
                             Image(systemName: "person.fill")
                                 .font(.system(size: 35))
                                 .foregroundColor(.white)
                         }
-                        
-                        // User Info (izquierda)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(session.currentUser?.name ?? "Usuario")
                                 .font(.system(size: 24, weight: .bold, design: .rounded))
                                 .foregroundColor(Color(UIColor.label))
-                            
                             Text(session.currentUser?.email ?? "usuario@banorte.com")
                                 .font(.brandBody())
                                 .foregroundColor(Brand.Primary.gray)
                         }
                         .padding(.top, 12)
-                        
                         Spacer()
-                        
-                        // Edit Button (derecha)
                         Button(action: {
                             showEditProfile = true
                         }) {
@@ -65,17 +55,13 @@ struct PerfilView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
-                    
-                    // Tarjeta roja con saldo
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Tu Saldo")
                             .font(.brandBody())
                             .foregroundColor(Brand.Primary.white.opacity(0.9))
-                        
                         Text(session.currentUser?.formattedBalance ?? "$0.00")
                             .font(.system(size: 38, weight: .bold, design: .rounded))
                             .foregroundColor(Brand.Primary.white)
-                        
                         HStack {
                             Image(systemName: "creditcard.fill")
                                 .font(.system(size: 12))
@@ -103,15 +89,11 @@ struct PerfilView: View {
                     .onTapGesture {
                         session.refreshUserAccount()
                     }
-                    
-                    // Sección de Dashboards
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Resumen de Actividad")
                             .font(.brandHeader())
                             .foregroundColor(Color(UIColor.label))
                             .padding(.horizontal, 20)
-                        
-                        // Dashboard 1: Gastos del mes
                         DashboardCard(
                             title: "Gastos del Mes",
                             value: "$8,320.00",
@@ -122,8 +104,6 @@ struct PerfilView: View {
                             ExpensesDashboardView()
                                 .environmentObject(session)
                         }
-                        
-                        // Dashboard 2: Recibos escaneados
                         DashboardCard(
                             title: "Recibos Escaneados",
                             value: "15",
@@ -134,8 +114,6 @@ struct PerfilView: View {
                             ReceiptsDashboardView()
                                 .environmentObject(session)
                         }
-                        
-                        // Dashboard 3: Ahorro estimado
                         DashboardCard(
                             title: "Ahorro este Mes",
                             value: "$4,130.50",
@@ -146,8 +124,6 @@ struct PerfilView: View {
                             SavingsDashboardView()
                                 .environmentObject(session)
                         }
-                        
-                        // Dashboard 4: Consumo promedio
                         HStack(spacing: 12) {
                             ConsumptionMiniCard(
                                 title: "Electricidad",
@@ -158,7 +134,6 @@ struct PerfilView: View {
                                 ConsumptionDashboardView(consumptionType: .electricity)
                                     .environmentObject(session)
                             }
-                            
                             ConsumptionMiniCard(
                                 title: "Agua",
                                 value: "18 m³",
@@ -171,8 +146,6 @@ struct PerfilView: View {
                         }
                         .padding(.horizontal, 20)
                     }
-                    
-                    // Logout Button
                     Button(action: {
                         showLogoutAlert = true
                     }) {

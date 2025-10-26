@@ -13,30 +13,23 @@ struct ReceiptEditView: View {
     let onSave: () -> Void
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var session: SessionManager
-    
-    // Estados temporales para los campos de fecha
     @State private var dueDate: Date
     @State private var cutoffDate: Date
     @State private var isLoading = false
     @State private var showError = false
     @State private var errorMessage = ""
-    
     init(receipt: Receipt, onSave: @escaping () -> Void) {
         self.receipt = receipt
         self.onSave = onSave
-        
-        // Inicializar fechas desde strings
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMM yy"
         formatter.locale = Locale(identifier: "es_MX")
-        
         if let dueDateStr = receipt.dueDate,
            let parsedDate = formatter.date(from: dueDateStr) {
             _dueDate = State(initialValue: parsedDate)
         } else {
             _dueDate = State(initialValue: Date())
         }
-        
         if let cutoffDateStr = receipt.cutoffDate,
            let parsedDate = formatter.date(from: cutoffDateStr) {
             _cutoffDate = State(initialValue: parsedDate)
@@ -44,11 +37,9 @@ struct ReceiptEditView: View {
             _cutoffDate = State(initialValue: Date())
         }
     }
-    
     var body: some View {
         NavigationView {
             Form {
-                // Tipo de recibo
                 Section(header: Text("Tipo de Recibo")) {
                     Picker("Tipo", selection: $receipt.type) {
                         ForEach(ReceiptType.allCases, id: \.self) { type in
@@ -60,8 +51,6 @@ struct ReceiptEditView: View {
                         }
                     }
                 }
-                
-                // Pago
                 Section(header: Text("Pago")) {
                     HStack {
                         Text("Total a Pagar")
@@ -73,8 +62,6 @@ struct ReceiptEditView: View {
                             .frame(width: 100)
                     }
                 }
-                
-                // Fechas
                 Section(header: Text("Fechas")) {
                     DatePicker("Límite de Pago", selection: $dueDate, displayedComponents: .date)
                         .onChange(of: dueDate) { _, newValue in
@@ -83,7 +70,6 @@ struct ReceiptEditView: View {
                             formatter.locale = Locale(identifier: "es_MX")
                             receipt.dueDate = formatter.string(from: newValue)
                         }
-                    
                     DatePicker("Fecha de Corte", selection: $cutoffDate, displayedComponents: .date)
                         .onChange(of: cutoffDate) { _, newValue in
                             let formatter = DateFormatter()
@@ -92,8 +78,6 @@ struct ReceiptEditView: View {
                             receipt.cutoffDate = formatter.string(from: newValue)
                         }
                 }
-                
-                // Consumo
                 Section(header: Text("Consumo")) {
                     HStack {
                         Text("Cantidad de Consumo")
@@ -106,7 +90,6 @@ struct ReceiptEditView: View {
                             .multilineTextAlignment(.trailing)
                             .frame(width: 100)
                     }
-                    
                     HStack {
                         Text("Unidad de Consumo")
                         Spacer()
@@ -118,8 +101,6 @@ struct ReceiptEditView: View {
                             .frame(width: 100)
                     }
                 }
-                
-                // Servicio
                 Section(header: Text("Servicio")) {
                     HStack {
                         Text("Compañía")
@@ -131,7 +112,6 @@ struct ReceiptEditView: View {
                             .multilineTextAlignment(.trailing)
                             .frame(width: 150)
                     }
-                    
                     HStack {
                         Text("Número de Servicio")
                         Spacer()
@@ -182,9 +162,7 @@ struct ReceiptEditView: View {
             }
         }
     }
-    
     private var isFormValid: Bool {
-        // Validar que todos los campos estén llenos
         guard !receipt.totalAmount.isEmpty,
               let dueDate = receipt.dueDate, !dueDate.isEmpty,
               let cutoffDate = receipt.cutoffDate, !cutoffDate.isEmpty,
@@ -196,45 +174,35 @@ struct ReceiptEditView: View {
         }
         return true
     }
-    
     private func saveReceipt() {
         guard isFormValid else {
             errorMessage = "Por favor completa todos los campos"
             showError = true
             return
         }
-        
         guard let userId = session.currentUser?.userId else {
             errorMessage = "No se encontró el usuario"
             showError = true
             return
         }
-        
-        // Si ya existe en la BD (tiene consumoId), hacer UPDATE
         if let consumoId = receipt.consumoId {
             Task {
                 await updateReceipt(consumoId: consumoId, userId: userId)
             }
         } else {
-            // Si es nuevo, hacer INSERT
             Task {
                 await createReceipt(userId: userId)
             }
         }
     }
-    
     @MainActor
     private func createReceipt(userId: Int) async {
         isLoading = true
-        
-        // Convertir formato de fecha de "dd MMM yy" a "YYYY-MM-DD"
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMM yy"
         formatter.locale = Locale(identifier: "es_MX")
-        
         let outputFormatter = DateFormatter()
         outputFormatter.dateFormat = "yyyy-MM-dd"
-        
         guard let dueDateObj = formatter.date(from: receipt.dueDate ?? ""),
               let cutoffDateObj = formatter.date(from: receipt.cutoffDate ?? "") else {
             errorMessage = "Error en el formato de fechas"
@@ -242,29 +210,22 @@ struct ReceiptEditView: View {
             isLoading = false
             return
         }
-        
-        // Mapeo correcto: fecha_inicio = limite de pago, fecha_fin = fecha de corte
-        let fechaInicio = outputFormatter.string(from: dueDateObj)    // Límite de pago
-        let fechaFin = outputFormatter.string(from: cutoffDateObj)     // Fecha de corte
-        
-        // 🔍 DEBUG
-        print("🔍 DEBUG - Fecha Corte original: \(receipt.cutoffDate ?? "nil") -> \(outputFormatter.string(from: cutoffDateObj))")
-        print("🔍 DEBUG - Fecha Límite original: \(receipt.dueDate ?? "nil") -> \(outputFormatter.string(from: dueDateObj))")
-        print("🔍 DEBUG - fecha_inicio (limite de pago): \(fechaInicio)")
-        print("🔍 DEBUG - fecha_fin (fecha de corte): \(fechaFin)")
-        print("🔍 DEBUG - Status: \(receipt.status)")
-        print("🔍 DEBUG - Total Amount: \(receipt.totalAmount)")
-        print("🔍 DEBUG - Consumption Amount: \(receipt.consumptionAmount ?? "nil")")
-        print("🔍 DEBUG - Unit: \(receipt.consumptionUnit ?? "nil")")
-        print("🔍 DEBUG - Company: \(receipt.company ?? "nil")")
-        print("🔍 DEBUG - Service Number: \(receipt.serviceNumber ?? "nil")")
-        print("🔍 DEBUG - Usuario ID: \(userId)")
-        
-        // Función helper para limpiar números con comas
+        let fechaInicio = outputFormatter.string(from: dueDateObj)
+        let fechaFin = outputFormatter.string(from: cutoffDateObj)
+        print(" DEBUG - Fecha Corte original: \(receipt.cutoffDate ?? "nil") -> \(outputFormatter.string(from: cutoffDateObj))")
+        print(" DEBUG - Fecha Límite original: \(receipt.dueDate ?? "nil") -> \(outputFormatter.string(from: dueDateObj))")
+        print(" DEBUG - fecha_inicio (limite de pago): \(fechaInicio)")
+        print(" DEBUG - fecha_fin (fecha de corte): \(fechaFin)")
+        print(" DEBUG - Status: \(receipt.status)")
+        print(" DEBUG - Total Amount: \(receipt.totalAmount)")
+        print(" DEBUG - Consumption Amount: \(receipt.consumptionAmount ?? "nil")")
+        print(" DEBUG - Unit: \(receipt.consumptionUnit ?? "nil")")
+        print(" DEBUG - Company: \(receipt.company ?? "nil")")
+        print(" DEBUG - Service Number: \(receipt.serviceNumber ?? "nil")")
+        print(" DEBUG - Usuario ID: \(userId)")
         func cleanNumberString(_ str: String) -> String {
             return str.replacingOccurrences(of: ",", with: "")
         }
-        
         let requestBody = ReceiptCreateRequest(
             fecha_inicio: fechaInicio,
             fecha_fin: fechaFin,
@@ -276,7 +237,6 @@ struct ReceiptEditView: View {
             numero_servicio: receipt.serviceNumber ?? "",
             status: receipt.status
         )
-        
         do {
             let response = try await APIService.shared.createReceipt(receipt: requestBody)
             receipt.consumoId = response.consumo_id
@@ -286,22 +246,16 @@ struct ReceiptEditView: View {
             errorMessage = "Error al guardar el recibo: \(error.localizedDescription)"
             showError = true
         }
-        
         isLoading = false
     }
-    
     @MainActor
     private func updateReceipt(consumoId: Int, userId: Int) async {
         isLoading = true
-        
-        // Convertir formato de fecha
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMM yy"
         formatter.locale = Locale(identifier: "es_MX")
-        
         let outputFormatter = DateFormatter()
         outputFormatter.dateFormat = "yyyy-MM-dd"
-        
         guard let dueDateObj = formatter.date(from: receipt.dueDate ?? ""),
               let cutoffDateObj = formatter.date(from: receipt.cutoffDate ?? "") else {
             errorMessage = "Error en el formato de fechas"
@@ -309,16 +263,11 @@ struct ReceiptEditView: View {
             isLoading = false
             return
         }
-        
-        // Mapeo correcto: fecha_inicio = limite de pago, fecha_fin = fecha de corte
-        let fechaInicio = outputFormatter.string(from: dueDateObj)    // Límite de pago
-        let fechaFin = outputFormatter.string(from: cutoffDateObj)     // Fecha de corte
-        
-        // Función helper para limpiar números con comas
+        let fechaInicio = outputFormatter.string(from: dueDateObj)
+        let fechaFin = outputFormatter.string(from: cutoffDateObj)
         func cleanNumberString(_ str: String) -> String {
             return str.replacingOccurrences(of: ",", with: "")
         }
-        
         let requestBody = ReceiptUpdateRequest(
             fecha_inicio: fechaInicio,
             fecha_fin: fechaFin,
@@ -329,7 +278,6 @@ struct ReceiptEditView: View {
             numero_servicio: receipt.serviceNumber ?? "",
             status: receipt.status
         )
-        
         do {
             try await APIService.shared.updateReceipt(consumoId: consumoId, usuarioId: userId, receipt: requestBody)
             onSave()
@@ -338,7 +286,6 @@ struct ReceiptEditView: View {
             errorMessage = "Error al actualizar el recibo: \(error.localizedDescription)"
             showError = true
         }
-        
         isLoading = false
     }
 }
@@ -357,7 +304,6 @@ struct ReceiptEditView: View {
         serviceNumber: "123456789100",
         company: "CFE"
     )
-    
     return ReceiptEditView(receipt: receipt) {
         print("Recibo actualizado")
     }
