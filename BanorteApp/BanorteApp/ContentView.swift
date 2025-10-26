@@ -37,6 +37,8 @@ struct ContentView: View {
                 .foregroundColor(Brand.Primary.red)
             }
         }
+        .toolbarBackground(.black, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
         .accentColor(Brand.Primary.red)
     }
 }
