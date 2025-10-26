@@ -1,0 +1,298 @@
+//
+//  PagarView.swift
+//  BanorteApp
+//
+//  Created by Diego Saldaña on 24/10/25.
+//
+
+import SwiftUI
+
+struct PagarView: View {
+    @State private var searchText = ""
+    @State private var selectedCategory: ServiceCategory = .todos
+    @State private var selectedService: Service?
+    
+    private var filteredServices: [Service] {
+        var services = Service.sampleServices
+        
+        // Filter by category
+        if selectedCategory != .todos {
+            services = services.filter { $0.category == selectedCategory }
+        }
+        
+        // Filter by search
+        if !searchText.isEmpty {
+            services = services.filter { 
+                $0.name.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+        
+        return services.sorted { $0.name < $1.name }
+    }
+    
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 0) {
+                // Search Bar
+                VStack(spacing: 12) {
+                    HStack {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundColor(Brand.Primary.gray)
+                        
+                        TextField("Busca por nombre o tipo de servicio", text: $searchText)
+                            .font(.brandTextField())
+                        
+                        if !searchText.isEmpty {
+                            Button(action: { searchText = "" }) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundColor(Brand.Primary.gray)
+                            }
+                        }
+                    }
+                    .padding(12)
+                    .background(Color(UIColor.systemGray6))
+                    .cornerRadius(10)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                
+                // Categories ScrollView
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(ServiceCategory.allCases, id: \.self) { category in
+                            CategoryButton(
+                                title: category.rawValue,
+                                isSelected: selectedCategory == category
+                            ) {
+                                selectedCategory = category
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                }
+                .background(Color(UIColor.systemBackground))
+                
+                // Services List
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(filteredServices) { service in
+                            ServiceRow(service: service) {
+                                selectedService = service
+                            }
+                            
+                            if service != filteredServices.last {
+                                Divider()
+                                    .padding(.leading, 60)
+                            }
+                        }
+                    }
+                    .background(Color(UIColor.systemBackground))
+                }
+            }
+            .background(Color(UIColor.systemBackground))
+            .navigationTitle("Pagar servicio")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .sheet(item: $selectedService) { service in
+            PaymentSheet(service: service)
+        }
+    }
+}
+
+struct CategoryButton: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.brandBody())
+                .foregroundColor(isSelected ? .white : Brand.Primary.gray)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(isSelected ? Brand.Primary.red : Color(UIColor.systemGray6))
+                .cornerRadius(20)
+        }
+    }
+}
+
+struct ServiceRow: View {
+    let service: Service
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                // Service Icon
+                ZStack {
+                    Circle()
+                        .fill(Color(hex: service.iconColor).opacity(0.15))
+                        .frame(width: 40, height: 40)
+                    
+                    Image(systemName: service.icon)
+                        .font(.system(size: 20))
+                        .foregroundColor(Color(hex: service.iconColor))
+                }
+                
+                // Service Name
+                Text(service.name)
+                    .font(.brandBody())
+                    .foregroundColor(Color(UIColor.label))
+                
+                Spacer()
+                
+                // Chevron
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(Brand.Primary.gray)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .background(Color(UIColor.systemBackground))
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
+struct PaymentSheet: View {
+    @Environment(\.dismiss) var dismiss
+    @State private var serviceNumber = ""
+    @State private var amount = ""
+    @State private var showSuccessAlert = false
+    
+    let service: Service
+    
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                // Service Header
+                VStack(spacing: 12) {
+                    ZStack {
+                        Circle()
+                            .fill(Color(hex: service.iconColor).opacity(0.15))
+                            .frame(width: 60, height: 60)
+                        
+                        Image(systemName: service.icon)
+                            .font(.system(size: 30))
+                            .foregroundColor(Color(hex: service.iconColor))
+                    }
+                    
+                    Text(service.name)
+                        .font(.brandSubtitle())
+                        .foregroundColor(Color(UIColor.label))
+                }
+                .padding(.top, 20)
+                
+                // Balance Card (similar to PerfilView)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Tu Saldo")
+                        .font(.brandBody())
+                        .foregroundColor(Brand.Primary.white.opacity(0.9))
+                    
+                    Text("$12,450.50")
+                        .font(.system(size: 38, weight: .bold, design: .rounded))
+                        .foregroundColor(Brand.Primary.white)
+                    
+                    HStack {
+                        Image(systemName: "creditcard.fill")
+                            .font(.system(size: 12))
+                        Text("**** **** **** 4589")
+                            .font(.system(size: 13, weight: .medium))
+                    }
+                    .foregroundColor(Brand.Primary.white.opacity(0.8))
+                    .padding(.top, 4)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(24)
+                .background(
+                    LinearGradient(
+                        colors: [
+                            Brand.Primary.red,
+                            Brand.Primary.red.opacity(0.85)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .cornerRadius(16)
+                .shadow(color: Brand.Primary.red.opacity(0.3), radius: 10, x: 0, y: 5)
+                .padding(.horizontal, 20)
+                
+                // Form Fields
+                VStack(spacing: 20) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Número de Servicio")
+                            .font(.brandHeader())
+                            .foregroundColor(Color(UIColor.label))
+                        
+                        TextField("Ingresa el número de servicio", text: $serviceNumber)
+                            .font(.brandTextField())
+                            .padding(12)
+                            .background(Color(UIColor.systemGray6))
+                            .cornerRadius(10)
+                            .keyboardType(.numberPad)
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Cantidad a Pagar")
+                            .font(.brandHeader())
+                            .foregroundColor(Color(UIColor.label))
+                        
+                        TextField("$0.00", text: $amount)
+                            .font(.brandTextField())
+                            .padding(12)
+                            .background(Color(UIColor.systemGray6))
+                            .cornerRadius(10)
+                            .keyboardType(.decimalPad)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                
+                // Finalizar Button
+                Button(action: {
+                    // Process payment
+                    showSuccessAlert = true
+                }) {
+                    Text("Finalizar")
+                        .font(.brandButton())
+                        .foregroundColor(Brand.Primary.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(Brand.Primary.red)
+                        .cornerRadius(12)
+                        .shadow(color: Brand.Primary.red.opacity(0.3), radius: 5, x: 0, y: 2)
+                }
+                .disabled(serviceNumber.isEmpty || amount.isEmpty)
+                .opacity(serviceNumber.isEmpty || amount.isEmpty ? 0.5 : 1.0)
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 30)
+            }
+        }
+        .background(Color(UIColor.systemGroupedBackground))
+        .navigationTitle("Pagar")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button("Cancelar") {
+                    dismiss()
+                }
+                .foregroundColor(Brand.Primary.red)
+            }
+        }
+        .alert("¡Pago Realizado!", isPresented: $showSuccessAlert) {
+            Button("OK") {
+                dismiss()
+            }
+        } message: {
+            Text("Tu pago ha sido procesado exitosamente.")
+        }
+    }
+}
+
+#Preview {
+    PagarView()
+}
