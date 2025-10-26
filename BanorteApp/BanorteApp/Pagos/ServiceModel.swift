@@ -15,51 +15,101 @@ enum ServiceCategory: String, CaseIterable {
     case telefono = "Teléfono"
     case impuestos = "Impuestos"
     case otros = "Otros"
+    static func fromTipoServicio(_ tipo: String) -> ServiceCategory {
+        let tipoLower = tipo.lowercased()
+        if tipoLower.contains("luz") || tipoLower.contains("gas") || tipoLower.contains("electricidad") {
+            return .luzYGas
+        } else if tipoLower.contains("agua") {
+            return .agua
+        } else if tipoLower.contains("internet") || tipoLower.contains("tv") || tipoLower.contains("telecom") {
+            return .internetTVTelecom
+        } else if tipoLower.contains("teléfono") || tipoLower.contains("telefono") {
+            return .telefono
+        } else if tipoLower.contains("impuesto") {
+            return .impuestos
+        } else {
+            return .otros
+        }
+    }
 }
 
 struct Service: Identifiable, Equatable {
     let id = UUID()
+    let servicioId: Int?
     let name: String
     let category: ServiceCategory
     let icon: String
     let iconColor: String
-    
     static func == (lhs: Service, rhs: Service) -> Bool {
         lhs.id == rhs.id
     }
-    
+    static func fromAPIResponse(_ response: ServiceResponse) -> Service {
+        let category = ServiceCategory.fromTipoServicio(response.tipo_servicio)
+        let (icon, color) = getIconAndColor(for: response.tipo_servicio, provider: response.proveedor_servicio)
+        return Service(
+            servicioId: response.servicio_id,
+            name: response.proveedor_servicio,
+            category: category,
+            icon: icon,
+            iconColor: color
+        )
+    }
+    private static func getIconAndColor(for tipo: String, provider: String) -> (String, String) {
+        let tipoLower = tipo.lowercased()
+        let providerLower = provider.lowercased()
+        if tipoLower.contains("gas") {
+            return ("flame.fill", "#FF9500")
+        } else if tipoLower.contains("luz") || tipoLower.contains("electricidad") {
+            return ("bolt.fill", "#34C759")
+        }
+        if tipoLower.contains("agua") {
+            return ("drop.fill", "#007AFF")
+        }
+        if tipoLower.contains("internet") || tipoLower.contains("tv") || tipoLower.contains("telecom") {
+            if providerLower.contains("telmex") {
+                return ("antenna.radiowaves.left.and.right", "#007AFF")
+            } else if providerLower.contains("sky") {
+                return ("tv.fill", "#007AFF")
+            } else if providerLower.contains("izzi") {
+                return ("tv.fill", "#FF2D55")
+            } else {
+                return ("globe", "#5856D6")
+            }
+        }
+        if tipoLower.contains("teléfono") || tipoLower.contains("telefono") {
+            return ("phone.fill", "#0BB66A")
+        }
+        if tipoLower.contains("impuesto") {
+            return ("doc.text.fill", "#EB0029")
+        }
+        if providerLower.contains("netflix") {
+            return ("play.tv.fill", "#E50914")
+        } else if providerLower.contains("spotify") {
+            return ("music.note", "#1DB954")
+        }
+        return ("doc.text.fill", "#5856D6")
+    }
     static let sampleServices: [Service] = [
-        // Luz y Gas
-        Service(name: "CFE", category: .luzYGas, icon: "bolt.fill", iconColor: "#34C759"),
-        Service(name: "Gas Natural de México", category: .luzYGas, icon: "flame.fill", iconColor: "#FF9500"),
-        Service(name: "Gas LP", category: .luzYGas, icon: "fuelpump.fill", iconColor: "#5856D6"),
-        
-        // Agua
-        Service(name: "AyDM - Agua y Drenaje Monterrey", category: .agua, icon: "drop.fill", iconColor: "#007AFF"),
-        Service(name: "SAPAL", category: .agua, icon: "drop.fill", iconColor: "#5AC8FA"),
-        Service(name: "SIMAPAG", category: .agua, icon: "drop.fill", iconColor: "#0066CC"),
-        
-        // Internet, TV y Teleco
-        Service(name: "Totalplay", category: .internetTVTelecom, icon: "globe", iconColor: "#FF9500"),
-        Service(name: "Megacable", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#5856D6"),
-        Service(name: "Izzi", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#FF2D55"),
-        Service(name: "Sky", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#007AFF"),
-        Service(name: "Telmex", category: .internetTVTelecom, icon: "antenna.radiowaves.left.and.right", iconColor: "#007AFF"),
-        Service(name: "VeTV", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#34C759"),
-        Service(name: "CableMás", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#5856D6"),
-        
-        // Teléfono
-        Service(name: "Movistar", category: .telefono, icon: "phone.fill", iconColor: "#0BB66A"),
-        Service(name: "AT&T", category: .telefono, icon: "phone.fill", iconColor: "#00A8E6"),
-        Service(name: "Telcel", category: .telefono, icon: "phone.fill", iconColor: "#0BB66A"),
-        
-        // Impuestos
-        Service(name: "SAT - Impuestos", category: .impuestos, icon: "doc.text.fill", iconColor: "#EB0029"),
-        Service(name: "Predial", category: .impuestos, icon: "house.fill", iconColor: "#5856D6"),
-        
-        // Otros
-        Service(name: "Netflix", category: .otros, icon: "play.tv.fill", iconColor: "#E50914"),
-        Service(name: "Spotify", category: .otros, icon: "music.note", iconColor: "#1DB954"),
+        Service(servicioId: nil, name: "CFE", category: .luzYGas, icon: "bolt.fill", iconColor: "#34C759"),
+        Service(servicioId: nil, name: "Gas Natural de México", category: .luzYGas, icon: "flame.fill", iconColor: "#FF9500"),
+        Service(servicioId: nil, name: "Gas LP", category: .luzYGas, icon: "fuelpump.fill", iconColor: "#5856D6"),
+        Service(servicioId: nil, name: "AyDM - Agua y Drenaje Monterrey", category: .agua, icon: "drop.fill", iconColor: "#007AFF"),
+        Service(servicioId: nil, name: "SAPAL", category: .agua, icon: "drop.fill", iconColor: "#5AC8FA"),
+        Service(servicioId: nil, name: "SIMAPAG", category: .agua, icon: "drop.fill", iconColor: "#0066CC"),
+        Service(servicioId: nil, name: "Totalplay", category: .internetTVTelecom, icon: "globe", iconColor: "#FF9500"),
+        Service(servicioId: nil, name: "Megacable", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#5856D6"),
+        Service(servicioId: nil, name: "Izzi", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#FF2D55"),
+        Service(servicioId: nil, name: "Sky", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#007AFF"),
+        Service(servicioId: nil, name: "Telmex", category: .internetTVTelecom, icon: "antenna.radiowaves.left.and.right", iconColor: "#007AFF"),
+        Service(servicioId: nil, name: "VeTV", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#34C759"),
+        Service(servicioId: nil, name: "CableMás", category: .internetTVTelecom, icon: "tv.fill", iconColor: "#5856D6"),
+        Service(servicioId: nil, name: "Movistar", category: .telefono, icon: "phone.fill", iconColor: "#0BB66A"),
+        Service(servicioId: nil, name: "AT&T", category: .telefono, icon: "phone.fill", iconColor: "#00A8E6"),
+        Service(servicioId: nil, name: "Telcel", category: .telefono, icon: "phone.fill", iconColor: "#0BB66A"),
+        Service(servicioId: nil, name: "SAT - Impuestos", category: .impuestos, icon: "doc.text.fill", iconColor: "#EB0029"),
+        Service(servicioId: nil, name: "Predial", category: .impuestos, icon: "house.fill", iconColor: "#5856D6"),
+        Service(servicioId: nil, name: "Netflix", category: .otros, icon: "play.tv.fill", iconColor: "#E50914"),
+        Service(servicioId: nil, name: "Spotify", category: .otros, icon: "music.note", iconColor: "#1DB954"),
     ]
 }
 

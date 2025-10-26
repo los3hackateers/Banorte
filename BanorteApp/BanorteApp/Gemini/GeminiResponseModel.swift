@@ -11,7 +11,6 @@ struct GeminiInsightsResponse: Codable {
     let insights: [String]
     let recommendations: [String]
     let reward: String?
-    
     enum CodingKeys: String, CodingKey {
         case insights
         case recommendations

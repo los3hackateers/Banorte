@@ -8,7 +8,6 @@
 import Foundation
 import SwiftData
 
-// MARK: - Receipt Type Enum
 enum ReceiptType: String, Codable, CaseIterable {
     case electricity = "Luz"
     case water = "Agua"
@@ -16,7 +15,6 @@ enum ReceiptType: String, Codable, CaseIterable {
     case internet = "Internet"
     case phone = "Teléfono"
     case unknown = "Desconocido"
-    
     var icon: String {
         switch self {
         case .electricity:
@@ -33,7 +31,6 @@ enum ReceiptType: String, Codable, CaseIterable {
             return "doc.text.fill"
         }
     }
-    
     var color: String {
         switch self {
         case .electricity:
@@ -53,31 +50,23 @@ enum ReceiptType: String, Codable, CaseIterable {
 @Model
 class Receipt {
     @Attribute(.unique) var id: UUID
-    
-    // Clasificación
+    var consumoId: Int?
     var type: ReceiptType
     var confidence: Double
-    
-    // Datos financieros
     var totalAmount: String
-    
-    // Fechas
     var dueDate: String?
     var cutoffDate: String?
     var billingPeriod: String?
-    
-    // Consumo
     var consumptionAmount: String?
     var consumptionUnit: String?
-    
-    // Información del servicio
     var serviceNumber: String?
     var company: String?
-    
-    // Metadata
+    var status: Int
+    var isPaid: Bool {
+        return status == 1
+    }
     var scannedDate: Date
     var rawText: String
-    
     init(
         type: ReceiptType,
         confidence: Double,
@@ -89,9 +78,12 @@ class Receipt {
         consumptionUnit: String? = nil,
         serviceNumber: String? = nil,
         company: String? = nil,
-        rawText: String = ""
+        rawText: String = "",
+        consumoId: Int? = nil,
+        status: Int = 0
     ) {
         self.id = UUID()
+        self.consumoId = consumoId
         self.type = type
         self.confidence = confidence
         self.totalAmount = totalAmount
@@ -104,6 +96,7 @@ class Receipt {
         self.company = company
         self.scannedDate = Date()
         self.rawText = rawText
+        self.status = status
     }
 }
 

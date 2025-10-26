@@ -11,14 +11,11 @@ struct PerfilView: View {
     @EnvironmentObject var session: SessionManager
     @State private var showLogoutAlert = false
     @State private var showEditProfile = false
-    
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Header Section con foto, nombre, correo a la izquierda y botón editar a la derecha
                     HStack(alignment: .top, spacing: 16) {
-                        // Profile Image
                         ZStack {
                             Circle()
                                 .fill(
@@ -32,27 +29,20 @@ struct PerfilView: View {
                                     )
                                 )
                                 .frame(width: 80, height: 80)
-                            
                             Image(systemName: "person.fill")
                                 .font(.system(size: 35))
                                 .foregroundColor(.white)
                         }
-                        
-                        // User Info (izquierda)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(session.currentUser?.name ?? "Usuario")
                                 .font(.system(size: 24, weight: .bold, design: .rounded))
                                 .foregroundColor(Color(UIColor.label))
-                            
                             Text(session.currentUser?.email ?? "usuario@banorte.com")
                                 .font(.brandBody())
                                 .foregroundColor(Brand.Primary.gray)
                         }
                         .padding(.top, 12)
-                        
                         Spacer()
-                        
-                        // Edit Button (derecha)
                         Button(action: {
                             showEditProfile = true
                         }) {
@@ -65,21 +55,17 @@ struct PerfilView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
-                    
-                    // Tarjeta roja con saldo
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Tu Saldo")
                             .font(.brandBody())
                             .foregroundColor(Brand.Primary.white.opacity(0.9))
-                        
-                        Text("$12,450.50")
+                        Text(session.currentUser?.formattedBalance ?? "$0.00")
                             .font(.system(size: 38, weight: .bold, design: .rounded))
                             .foregroundColor(Brand.Primary.white)
-                        
                         HStack {
                             Image(systemName: "creditcard.fill")
                                 .font(.system(size: 12))
-                            Text("**** **** **** 4589")
+                            Text(session.currentUser?.maskedAccountNumber ?? "**** **** **** 0000")
                                 .font(.system(size: 13, weight: .medium))
                         }
                         .foregroundColor(Brand.Primary.white.opacity(0.8))
@@ -100,61 +86,66 @@ struct PerfilView: View {
                     .cornerRadius(16)
                     .shadow(color: Brand.Primary.red.opacity(0.3), radius: 10, x: 0, y: 5)
                     .padding(.horizontal, 20)
-                    
-                    // Sección de Dashboards
+                    .onTapGesture {
+                        session.refreshUserAccount()
+                    }
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Resumen de Actividad")
                             .font(.brandHeader())
                             .foregroundColor(Color(UIColor.label))
                             .padding(.horizontal, 20)
-                        
-                        // Dashboard 1: Gastos del mes
                         DashboardCard(
                             title: "Gastos del Mes",
                             value: "$8,320.00",
                             icon: "chart.line.uptrend.xyaxis",
                             color: Brand.Accent.alert,
                             subtitle: "+12% vs mes anterior"
-                        )
-                        
-                        // Dashboard 2: Recibos escaneados
+                        ) {
+                            ExpensesDashboardView()
+                                .environmentObject(session)
+                        }
                         DashboardCard(
                             title: "Recibos Escaneados",
                             value: "15",
                             icon: "doc.text.fill",
                             color: Brand.Accent.positive,
                             subtitle: "3 pendientes de pago"
-                        )
-                        
-                        // Dashboard 3: Ahorro estimado
+                        ) {
+                            ReceiptsDashboardView()
+                                .environmentObject(session)
+                        }
                         DashboardCard(
                             title: "Ahorro este Mes",
                             value: "$4,130.50",
                             icon: "dollarsign.circle.fill",
                             color: .blue,
                             subtitle: "33% de tus ingresos"
-                        )
-                        
-                        // Dashboard 4: Consumo promedio
+                        ) {
+                            SavingsDashboardView()
+                                .environmentObject(session)
+                        }
                         HStack(spacing: 12) {
                             ConsumptionMiniCard(
                                 title: "Electricidad",
                                 value: "280 kWh",
                                 icon: "bolt.fill",
                                 color: Brand.Accent.warning
-                            )
-                            
+                            ) {
+                                ConsumptionDashboardView(consumptionType: .electricity)
+                                    .environmentObject(session)
+                            }
                             ConsumptionMiniCard(
                                 title: "Agua",
                                 value: "18 m³",
                                 icon: "drop.fill",
                                 color: .blue
-                            )
+                            ) {
+                                ConsumptionDashboardView(consumptionType: .water)
+                                    .environmentObject(session)
+                            }
                         }
                         .padding(.horizontal, 20)
                     }
-                    
-                    // Logout Button
                     Button(action: {
                         showLogoutAlert = true
                     }) {

@@ -14,16 +14,11 @@ class GeminiViewModel: ObservableObject {
     @Published var response: GeminiInsightsResponse?
     @Published var isLoading = false
     @Published var errorMessage: String?
-    
     private let apiService = GeminiAPIService.shared
-    
     func loadInsights() async {
         isLoading = true
         errorMessage = nil
-        
-        // TODO: Replace with actual user_id from SessionManager
         let userId = 1
-        
         do {
             let result = try await apiService.fetchGeminiInsights(userId: userId)
             response = result
@@ -31,7 +26,6 @@ class GeminiViewModel: ObservableObject {
             errorMessage = error.localizedDescription
             print("Error loading insights: \(error)")
         }
-        
         isLoading = false
     }
 }

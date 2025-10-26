@@ -127,7 +127,14 @@ struct EditProfileView: View {
         }
         
         // Update user info (in a real app, this would make an API call)
-        let updatedUser = User(email: email, name: name)
+        let updatedUser = User(
+            userId: session.currentUser?.userId ?? 0,
+            email: email,
+            name: name,
+            ciudadResidencia: session.currentUser?.ciudadResidencia ?? "",
+            saldoCuenta: session.currentUser?.saldoCuenta ?? 0.0,
+            numCuenta: session.currentUser?.numCuenta ?? 0
+        )
         session.currentUser = updatedUser
         
         alertMessage = "Perfil actualizado exitosamente"

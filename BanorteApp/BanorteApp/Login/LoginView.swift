@@ -12,7 +12,7 @@ struct LoginView: View {
     
     @State private var email = ""
     @State private var password = ""
-    @State private var showAlert = false
+    @State private var showRegister = false
     
     var body: some View {
         ZStack {
@@ -65,22 +65,37 @@ struct LoginView: View {
                         }
                         .padding(.horizontal, 30)
                         
+                        // Error message
+                        if let errorMessage = session.errorMessage {
+                            Text(errorMessage)
+                                .font(.brandCaption())
+                                .foregroundColor(.red)
+                                .padding(.horizontal, 30)
+                                .multilineTextAlignment(.center)
+                        }
+                        
                         Button(action: {
                             login()
                         }) {
-                            Text("Continuar")
-                                .font(.brandButton())
-                                .foregroundColor(Brand.Primary.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 15)
-                                .background(
-                                    (email.isEmpty || password.isEmpty)
-                                    ? Color(hex: "#CFD2D3")
-                                    : Brand.Primary.red
-                                )
-                                .cornerRadius(12)
+                            HStack {
+                                if session.isLoading {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                }
+                                Text(session.isLoading ? "Iniciando sesión..." : "Continuar")
+                                    .font(.brandButton())
+                                    .foregroundColor(Brand.Primary.white)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(
+                                (email.isEmpty || password.isEmpty || session.isLoading)
+                                ? Color(hex: "#CFD2D3")
+                                : Brand.Primary.red
+                            )
+                            .cornerRadius(12)
                         }
-                        .disabled(email.isEmpty || password.isEmpty)
+                        .disabled(email.isEmpty || password.isEmpty || session.isLoading)
                         .padding(.horizontal, 30)
                         .padding(.bottom, 20)
                     }
@@ -97,26 +112,11 @@ struct LoginView: View {
                 .padding(.bottom, 40)
             }
         }
-        .alert("Credenciales Inválidas", isPresented: $showAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text("Por favor verifica tus credenciales e intenta nuevamente.")
-        }
     }
     
     private func login() {
-        // TODO: Connect to backend/database to authenticate users
-        // This is a placeholder for frontend-only development
-        
         print("-> Attempt login with email: \(email)")
-        
-        // Simple test login - accept any non-empty email and password
-        // Replace this with actual API call when backend is ready
-        if !email.isEmpty && !password.isEmpty {
-            session.login(email: email, password: password)
-        } else {
-            showAlert = true
-        }
+        session.login(email: email, password: password)
     }
 }
 
