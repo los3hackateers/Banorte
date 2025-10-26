@@ -18,9 +18,11 @@ class SessionManager: ObservableObject {
     }
     
     func login(email: String, password: String) {
-        // For testing purposes, accept any email/password combination
-        // In a real app, this would make an API call to your backend
+        // TODO: Replace this with actual backend authentication
+        // TODO: Make API call to validate credentials against database
+        // TODO: Handle authentication response and errors
         
+        // Frontend-only placeholder for development
         // Simple validation for testing
         if !email.isEmpty && !password.isEmpty {
             let user = User(email: email, name: email.components(separatedBy: "@").first ?? "User")
@@ -31,7 +33,7 @@ class SessionManager: ObservableObject {
             UserDefaults.standard.set(true, forKey: "isLoggedIn")
             UserDefaults.standard.set(email, forKey: "userEmail")
             
-            print("Login successful for: \(email)")
+            print("✅ Login successful for: \(email)")
         }
     }
     
