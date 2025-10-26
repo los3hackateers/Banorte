@@ -33,7 +33,7 @@ class SessionManager: ObservableObject {
             UserDefaults.standard.set(true, forKey: "isLoggedIn")
             UserDefaults.standard.set(email, forKey: "userEmail")
             
-            print("✅ Login successful for: \(email)")
+            print(" Login successful for: \(email)")
         }
     }
     
@@ -45,7 +45,7 @@ class SessionManager: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "isLoggedIn")
         UserDefaults.standard.removeObject(forKey: "userEmail")
         
-        print("🚪 User logged out")
+        print(" User logged out")
     }
     
     private func checkStoredLogin() {
