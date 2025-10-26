@@ -147,7 +147,7 @@ struct ReceiptScannerView: View {
         let upperText = text.uppercased()
         
         // Características de recibo de luz (CFE)
-        let electricityKeywords = ["CFE", "COMISIÓN FEDERAL", "COMISION FEDERAL", "ELECTRICIDAD", "KWH", "ENERGÍA", "ENERGIA", "WATTS", "KILOWATT"]
+        let electricityKeywords = ["CFE", "COMISIÓN FEDERAL DE ELECTRICIDAD", "COMISION FEDERAL DE ELECTRICIDAD", "ELECTRICIDAD", "KWH", "KILOWATT", "WATTS", "ENERGÍA", "ENERGIA", "TOTAL A PAGAR", "RMU"]
         let electricityScore = electricityKeywords.filter { upperText.contains($0) }.count
         
         // Características de recibo de agua (SADM, etc.)
