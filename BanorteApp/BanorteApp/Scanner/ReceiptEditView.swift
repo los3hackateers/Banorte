@@ -260,11 +260,16 @@ struct ReceiptEditView: View {
         print("🔍 DEBUG - Service Number: \(receipt.serviceNumber ?? "nil")")
         print("🔍 DEBUG - Usuario ID: \(userId)")
         
+        // Función helper para limpiar números con comas
+        func cleanNumberString(_ str: String) -> String {
+            return str.replacingOccurrences(of: ",", with: "")
+        }
+        
         let requestBody = ReceiptCreateRequest(
             fecha_inicio: fechaInicio,
             fecha_fin: fechaFin,
-            monto_recibo: Double(receipt.totalAmount) ?? 0.0,
-            cantidad_consumo: Double(receipt.consumptionAmount ?? "0") ?? 0.0,
+            monto_recibo: Double(cleanNumberString(receipt.totalAmount)) ?? 0.0,
+            cantidad_consumo: Double(cleanNumberString(receipt.consumptionAmount ?? "0")) ?? 0.0,
             unidad_consumo: receipt.consumptionUnit ?? "",
             proveedor: receipt.company ?? "",
             usuario_id: userId,
@@ -309,11 +314,16 @@ struct ReceiptEditView: View {
         let fechaInicio = outputFormatter.string(from: dueDateObj)    // Límite de pago
         let fechaFin = outputFormatter.string(from: cutoffDateObj)     // Fecha de corte
         
+        // Función helper para limpiar números con comas
+        func cleanNumberString(_ str: String) -> String {
+            return str.replacingOccurrences(of: ",", with: "")
+        }
+        
         let requestBody = ReceiptUpdateRequest(
             fecha_inicio: fechaInicio,
             fecha_fin: fechaFin,
-            monto_recibo: Double(receipt.totalAmount) ?? 0.0,
-            cantidad_consumo: Double(receipt.consumptionAmount ?? "0") ?? 0.0,
+            monto_recibo: Double(cleanNumberString(receipt.totalAmount)) ?? 0.0,
+            cantidad_consumo: Double(cleanNumberString(receipt.consumptionAmount ?? "0")) ?? 0.0,
             unidad_consumo: receipt.consumptionUnit ?? "",
             proveedor: receipt.company ?? "",
             numero_servicio: receipt.serviceNumber ?? "",

@@ -143,6 +143,30 @@ class APIService {
         let accountData = try JSONDecoder().decode(UserAccountResponse.self, from: data)
         return accountData
     }
+    
+    // MARK: - Cobro
+    func cobrarUsuario(usuarioId: Int, amount: Int) async throws -> CobroResponse {
+        let url = URL(string: "\(baseURL)/usuarios/\(usuarioId)/cobrar/\(amount)")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw APIError.invalidResponse
+        }
+        
+        if httpResponse.statusCode == 400 {
+            throw APIError.invalidResponse  // Fondos insuficientes
+        }
+        
+        guard httpResponse.statusCode == 200 else {
+            throw APIError.invalidResponse
+        }
+        
+        let cobroResponse = try JSONDecoder().decode(CobroResponse.self, from: data)
+        return cobroResponse
+    }
 }
 
 // MARK: - API Models
@@ -246,5 +270,12 @@ struct UserAccountData: Codable {
     let ciudad_residencia: String
     let saldo_cuenta: Double?
     let num_cuenta: Int?
+}
+
+// Cobro Response
+struct CobroResponse: Codable {
+    let success: Bool
+    let message: String
+    let nuevo_saldo: Double
 }
 

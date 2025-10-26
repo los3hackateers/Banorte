@@ -198,6 +198,8 @@ struct PaymentSheet: View {
     @State private var serviceNumber = ""
     @State private var amount = ""
     @State private var showSuccessAlert = false
+    @State private var isLoading = false
+    @State private var errorMessage: String?
     
     let service: Service
     
@@ -288,22 +290,35 @@ struct PaymentSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
                 
+                // Error message
+                if let errorMessage = errorMessage {
+                    Text(errorMessage)
+                        .font(.brandCaption())
+                        .foregroundColor(.red)
+                        .padding(.horizontal, 20)
+                }
+                
                 // Finalizar Button
                 Button(action: {
-                    // Process payment
-                    showSuccessAlert = true
+                    processPayment()
                 }) {
-                    Text("Finalizar")
-                        .font(.brandButton())
-                        .foregroundColor(Brand.Primary.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Brand.Primary.red)
-                        .cornerRadius(12)
-                        .shadow(color: Brand.Primary.red.opacity(0.3), radius: 5, x: 0, y: 2)
+                    HStack {
+                        if isLoading {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                        }
+                        Text(isLoading ? "Procesando..." : "Finalizar")
+                            .font(.brandButton())
+                            .foregroundColor(Brand.Primary.white)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background(Brand.Primary.red)
+                    .cornerRadius(12)
+                    .shadow(color: Brand.Primary.red.opacity(0.3), radius: 5, x: 0, y: 2)
                 }
-                .disabled(serviceNumber.isEmpty || amount.isEmpty)
-                .opacity(serviceNumber.isEmpty || amount.isEmpty ? 0.5 : 1.0)
+                .disabled(serviceNumber.isEmpty || amount.isEmpty || isLoading)
+                .opacity(serviceNumber.isEmpty || amount.isEmpty || isLoading ? 0.5 : 1.0)
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
                 .padding(.bottom, 30)
@@ -326,6 +341,52 @@ struct PaymentSheet: View {
             }
         } message: {
             Text("Tu pago ha sido procesado exitosamente.")
+        }
+    }
+    
+    private func processPayment() {
+        // Limpiar comas del amount
+        let cleanedAmount = amount.replacingOccurrences(of: ",", with: "")
+        
+        guard let amountInt = Int(cleanedAmount) else {
+            errorMessage = "Cantidad inválida"
+            return
+        }
+        
+        guard let userId = session.currentUser?.userId else {
+            errorMessage = "No se encontró el usuario"
+            return
+        }
+        
+        guard amountInt > 0 else {
+            errorMessage = "La cantidad debe ser mayor a 0"
+            return
+        }
+        
+        isLoading = true
+        errorMessage = nil
+        
+        Task {
+            do {
+                let response = try await APIService.shared.cobrarUsuario(usuarioId: userId, amount: amountInt)
+                
+                // Actualizar el saldo en SessionManager
+                await MainActor.run {
+                    if var user = session.currentUser {
+                        user.saldoCuenta = response.nuevo_saldo
+                        session.currentUser = user
+                    }
+                    showSuccessAlert = true
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Error al procesar el pago: fondos insuficientes o error del servidor"
+                }
+            }
+            
+            await MainActor.run {
+                isLoading = false
+            }
         }
     }
 }

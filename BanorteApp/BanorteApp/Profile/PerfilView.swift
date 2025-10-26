@@ -118,7 +118,10 @@ struct PerfilView: View {
                             icon: "chart.line.uptrend.xyaxis",
                             color: Brand.Accent.alert,
                             subtitle: "+12% vs mes anterior"
-                        )
+                        ) {
+                            ExpensesDashboardView()
+                                .environmentObject(session)
+                        }
                         
                         // Dashboard 2: Recibos escaneados
                         DashboardCard(
@@ -127,7 +130,10 @@ struct PerfilView: View {
                             icon: "doc.text.fill",
                             color: Brand.Accent.positive,
                             subtitle: "3 pendientes de pago"
-                        )
+                        ) {
+                            ReceiptsDashboardView()
+                                .environmentObject(session)
+                        }
                         
                         // Dashboard 3: Ahorro estimado
                         DashboardCard(
@@ -136,7 +142,10 @@ struct PerfilView: View {
                             icon: "dollarsign.circle.fill",
                             color: .blue,
                             subtitle: "33% de tus ingresos"
-                        )
+                        ) {
+                            SavingsDashboardView()
+                                .environmentObject(session)
+                        }
                         
                         // Dashboard 4: Consumo promedio
                         HStack(spacing: 12) {
@@ -145,14 +154,20 @@ struct PerfilView: View {
                                 value: "280 kWh",
                                 icon: "bolt.fill",
                                 color: Brand.Accent.warning
-                            )
+                            ) {
+                                ConsumptionDashboardView(consumptionType: .electricity)
+                                    .environmentObject(session)
+                            }
                             
                             ConsumptionMiniCard(
                                 title: "Agua",
                                 value: "18 m³",
                                 icon: "drop.fill",
                                 color: .blue
-                            )
+                            ) {
+                                ConsumptionDashboardView(consumptionType: .water)
+                                    .environmentObject(session)
+                            }
                         }
                         .padding(.horizontal, 20)
                     }
