@@ -6,10 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SavedReceiptDetailView: View {
-    @State var receipt: Receipt
-    @ObservedObject var receiptStore: ReceiptStore
+    @Environment(\.modelContext) private var modelContext
+    @Bindable var receipt: Receipt
     @State private var showEditView = false
     
     var body: some View {
@@ -199,9 +200,8 @@ struct SavedReceiptDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showEditView) {
-            ReceiptEditView(receipt: receipt) { updatedReceipt in
-                receipt = updatedReceipt
-                receiptStore.updateReceipt(updatedReceipt)
+            ReceiptEditView(receipt: receipt) {
+                try? modelContext.save()
             }
         }
     }
@@ -224,21 +224,23 @@ struct SavedReceiptDetailView: View {
 }
 
 #Preview {
-    NavigationView {
-        SavedReceiptDetailView(
-            receipt: Receipt(
-                type: .electricity,
-                confidence: 0.95,
-                totalAmount: "353",
-                dueDate: "16 JUN 20",
-                cutoffDate: "17 JUN 20",
-                consumptionAmount: "293",
-                consumptionUnit: "kWh",
-                serviceNumber: "123456789100",
-                company: "CFE"
-            ),
-            receiptStore: ReceiptStore()
-        )
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: Receipt.self, configurations: config)
+    let receipt = Receipt(
+        type: .electricity,
+        confidence: 0.95,
+        totalAmount: "353",
+        dueDate: "16 JUN 20",
+        cutoffDate: "17 JUN 20",
+        consumptionAmount: "293",
+        consumptionUnit: "kWh",
+        serviceNumber: "123456789100",
+        company: "CFE"
+    )
+    
+    return NavigationView {
+        SavedReceiptDetailView(receipt: receipt)
     }
+    .modelContainer(container)
 }
 

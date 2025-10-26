@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import Combine
+import SwiftData
 
 // MARK: - Receipt Type Enum
 enum ReceiptType: String, Codable, CaseIterable {
@@ -50,32 +50,33 @@ enum ReceiptType: String, Codable, CaseIterable {
     }
 }
 
-struct Receipt: Identifiable, Codable {
-    let id = UUID()
+@Model
+class Receipt {
+    @Attribute(.unique) var id: UUID
     
     // Clasificación
-    let type: ReceiptType         // Tipo de recibo detectado
-    let confidence: Double        // Confianza en la clasificación (0.0 - 1.0)
+    var type: ReceiptType
+    var confidence: Double
     
     // Datos financieros
-    let totalAmount: String
+    var totalAmount: String
     
     // Fechas
-    let dueDate: String?          // Fecha límite de pago
-    let cutoffDate: String?       // Fecha de corte
-    let billingPeriod: String?    // Período facturado
+    var dueDate: String?
+    var cutoffDate: String?
+    var billingPeriod: String?
     
     // Consumo
-    let consumptionAmount: String? // Cantidad consumida (293, 427, etc.)
-    let consumptionUnit: String?   // Unidad (kWh, m³)
+    var consumptionAmount: String?
+    var consumptionUnit: String?
     
     // Información del servicio
-    let serviceNumber: String?
-    let company: String?
+    var serviceNumber: String?
+    var company: String?
     
     // Metadata
-    let scannedDate: Date
-    let rawText: String
+    var scannedDate: Date
+    var rawText: String
     
     init(
         type: ReceiptType,
@@ -90,6 +91,7 @@ struct Receipt: Identifiable, Codable {
         company: String? = nil,
         rawText: String = ""
     ) {
+        self.id = UUID()
         self.type = type
         self.confidence = confidence
         self.totalAmount = totalAmount
@@ -102,20 +104,6 @@ struct Receipt: Identifiable, Codable {
         self.company = company
         self.scannedDate = Date()
         self.rawText = rawText
-    }
-}
-
-class ReceiptStore: ObservableObject {
-    @Published var receipts: [Receipt] = []
-    
-    func addReceipt(_ receipt: Receipt) {
-        receipts.append(receipt)
-    }
-    
-    func updateReceipt(_ updatedReceipt: Receipt) {
-        if let index = receipts.firstIndex(where: { $0.id == updatedReceipt.id }) {
-            receipts[index] = updatedReceipt
-        }
     }
 }
 
