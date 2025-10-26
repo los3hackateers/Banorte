@@ -11,10 +11,10 @@ import SwiftData
 @main
 struct BanorteAppApp: App {
     @StateObject private var sessionManager = SessionManager()
-    
-    // Configurar SwiftData para recibos
+
+
     let modelContainer: ModelContainer
-    
+
     init() {
         do {
             modelContainer = try ModelContainer(for: Receipt.self)
@@ -22,7 +22,7 @@ struct BanorteAppApp: App {
             fatalError("Could not initialize ModelContainer: \(error)")
         }
     }
-    
+
     var body: some Scene {
         WindowGroup {
             if sessionManager.isLoggedIn {

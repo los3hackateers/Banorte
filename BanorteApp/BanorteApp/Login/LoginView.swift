@@ -9,23 +9,23 @@ import SwiftUI
 
 struct LoginView: View {
     @EnvironmentObject var session: SessionManager
-    
+
     @State private var email = ""
     @State private var password = ""
     @State private var showRegister = false
-    
+
     var body: some View {
         ZStack {
-            // Background
+
             Brand.Primary.red
                 .ignoresSafeArea()
-            
+
             ScrollView {
                 VStack(spacing: 30) {
                     Spacer()
                         .frame(height: 40)
-                    
-                    // Logo Card
+
+
                     VStack(spacing: 10) {
                         Image("Logo")
                             .resizable()
@@ -38,34 +38,34 @@ struct LoginView: View {
                     .cornerRadius(20)
                     .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
                     .padding(.horizontal, 40)
-                    
-                    // Login Card
+
+
                     VStack(spacing: 25) {
                         Text("Bienvenido")
                             .font(.brandTitle())
                             .foregroundColor(Brand.Primary.red)
                             .padding(.top, 30)
-                        
+
                         Text("Inicia sesión en tu cuenta")
                             .font(.brandBody())
                             .foregroundColor(Brand.Primary.gray)
                             .padding(.bottom, 10)
-                        
-                        
+
+
                         VStack(spacing: 15) {
                             TextField("Correo", text: $email)
                                 .textFieldStyle(.roundedBorder)
                                 .keyboardType(.emailAddress)
                                 .autocapitalization(.none)
                                 .font(.brandTextField())
-                            
+
                             SecureField("Contraseña", text: $password)
                                 .textFieldStyle(.roundedBorder)
                                 .font(.brandTextField())
                         }
                         .padding(.horizontal, 30)
-                        
-                        // Error message
+
+
                         if let errorMessage = session.errorMessage {
                             Text(errorMessage)
                                 .font(.brandCaption())
@@ -73,7 +73,7 @@ struct LoginView: View {
                                 .padding(.horizontal, 30)
                                 .multilineTextAlignment(.center)
                         }
-                        
+
                         Button(action: {
                             login()
                         }) {
@@ -104,8 +104,8 @@ struct LoginView: View {
                     .cornerRadius(20)
                     .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
                     .padding(.horizontal, 40)
-                    
-                    // Additional spacing at bottom
+
+
                     Spacer()
                         .frame(height: 20)
                 }
@@ -113,7 +113,7 @@ struct LoginView: View {
             }
         }
     }
-    
+
     private func login() {
         print("-> Attempt login with email: \(email)")
         session.login(email: email, password: password)

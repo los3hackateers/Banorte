@@ -20,7 +20,7 @@ struct PagarView: View {
             filteredList = filteredList.filter { $0.category == selectedCategory }
         }
         if !searchText.isEmpty {
-            filteredList = filteredList.filter { 
+            filteredList = filteredList.filter {
                 $0.name.localizedCaseInsensitiveContains(searchText)
             }
         }
