@@ -243,8 +243,22 @@ struct ReceiptEditView: View {
             return
         }
         
-        let fechaInicio = outputFormatter.string(from: cutoffDateObj)
-        let fechaFin = outputFormatter.string(from: dueDateObj)
+        // Mapeo correcto: fecha_inicio = limite de pago, fecha_fin = fecha de corte
+        let fechaInicio = outputFormatter.string(from: dueDateObj)    // Límite de pago
+        let fechaFin = outputFormatter.string(from: cutoffDateObj)     // Fecha de corte
+        
+        // 🔍 DEBUG
+        print("🔍 DEBUG - Fecha Corte original: \(receipt.cutoffDate ?? "nil") -> \(outputFormatter.string(from: cutoffDateObj))")
+        print("🔍 DEBUG - Fecha Límite original: \(receipt.dueDate ?? "nil") -> \(outputFormatter.string(from: dueDateObj))")
+        print("🔍 DEBUG - fecha_inicio (limite de pago): \(fechaInicio)")
+        print("🔍 DEBUG - fecha_fin (fecha de corte): \(fechaFin)")
+        print("🔍 DEBUG - Status: \(receipt.status)")
+        print("🔍 DEBUG - Total Amount: \(receipt.totalAmount)")
+        print("🔍 DEBUG - Consumption Amount: \(receipt.consumptionAmount ?? "nil")")
+        print("🔍 DEBUG - Unit: \(receipt.consumptionUnit ?? "nil")")
+        print("🔍 DEBUG - Company: \(receipt.company ?? "nil")")
+        print("🔍 DEBUG - Service Number: \(receipt.serviceNumber ?? "nil")")
+        print("🔍 DEBUG - Usuario ID: \(userId)")
         
         let requestBody = ReceiptCreateRequest(
             fecha_inicio: fechaInicio,
@@ -291,8 +305,9 @@ struct ReceiptEditView: View {
             return
         }
         
-        let fechaInicio = outputFormatter.string(from: cutoffDateObj)
-        let fechaFin = outputFormatter.string(from: dueDateObj)
+        // Mapeo correcto: fecha_inicio = limite de pago, fecha_fin = fecha de corte
+        let fechaInicio = outputFormatter.string(from: dueDateObj)    // Límite de pago
+        let fechaFin = outputFormatter.string(from: cutoffDateObj)     // Fecha de corte
         
         let requestBody = ReceiptUpdateRequest(
             fecha_inicio: fechaInicio,

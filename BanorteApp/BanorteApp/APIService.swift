@@ -11,7 +11,7 @@ class APIService {
     static let shared = APIService()
     
     // Base URL de tu API
-    private let baseURL = "http://localhost:5000" // Cambiar a tu URL de producción cuando sea necesario
+    private let baseURL = "https://api-banorte.onrender.com" // Cambiar a tu URL de producción cuando sea necesario
     
     private init() {}
     
@@ -52,10 +52,25 @@ class APIService {
         
         request.httpBody = try JSONEncoder().encode(receipt)
         
+        // 🔍 DEBUG: Ver JSON que se envía
+        if let jsonData = request.httpBody, let jsonString = String(data: jsonData, encoding: .utf8) {
+            print("🔍 DEBUG - Request Body JSON:")
+            print(jsonString)
+        }
+        
         let (data, response) = try await URLSession.shared.data(for: request)
         
-        guard let httpResponse = response as? HTTPURLResponse,
-              httpResponse.statusCode == 201 else {
+        guard let httpResponse = response as? HTTPURLResponse else {
+            print("🔍 DEBUG - ERROR: No se pudo obtener HTTPResponse")
+            throw APIError.invalidResponse
+        }
+        
+        print("🔍 DEBUG - Status Code: \(httpResponse.statusCode)")
+        
+        guard httpResponse.statusCode == 201 else {
+            if let errorData = String(data: data, encoding: .utf8) {
+                print("🔍 DEBUG - Error Response: \(errorData)")
+            }
             throw APIError.invalidResponse
         }
         

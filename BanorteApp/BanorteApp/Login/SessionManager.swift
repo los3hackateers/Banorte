@@ -54,7 +54,7 @@ class SessionManager: ObservableObject {
             UserDefaults.standard.set(response.user.saldo_cuenta ?? 0.0, forKey: "userSaldo")
             UserDefaults.standard.set(response.user.num_cuenta ?? 0, forKey: "userNumCuenta")
             
-            print("✅ Login successful for: \(email)")
+            print("Login successful for: \(email)")
         } catch APIError.invalidCredentials {
             errorMessage = "Credenciales inválidas"
         } catch {
@@ -77,7 +77,7 @@ class SessionManager: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "userSaldo")
         UserDefaults.standard.removeObject(forKey: "userNumCuenta")
         
-        print("🚪 User logged out")
+        print("User logged out")
     }
     
     func refreshUserAccount() {
@@ -126,7 +126,7 @@ class SessionManager: ObservableObject {
                 saldoCuenta: saldo,
                 numCuenta: numCuenta
             )
-            print("✅ Restored login for: \(email)")
+            print("Restored login for: \(email)")
         }
     }
 }

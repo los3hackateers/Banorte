@@ -12,112 +12,105 @@ struct LoginView: View {
     
     @State private var email = ""
     @State private var password = ""
-    @State private var showAlert = false
     @State private var showRegister = false
     
     var body: some View {
         ZStack {
+            // Background
+            Brand.Primary.red
+                .ignoresSafeArea()
             
-            LinearGradient(
-                colors: [
-                    Brand.Primary.gray.opacity(0.2),
-                    Brand.Primary.red.opacity(1.0)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-            
-            VStack(spacing: 20) {
-                Spacer()
-                
-                Image("Logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 220, height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+            ScrollView {
+                VStack(spacing: 30) {
+                    Spacer()
+                        .frame(height: 40)
+                    
+                    // Logo Card
+                    VStack(spacing: 10) {
+                        Image("Logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 220, height: 120)
+                    }
+                    .padding(30)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 10)
-                
-                Spacer()
-                
-                Text("Log into\nyour account")
-                    .font(.brandTitle())
-                    .multilineTextAlignment(.center)
+                    .background(Brand.Primary.white)
+                    .cornerRadius(20)
+                    .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
                     .padding(.horizontal, 40)
-                    .padding(.bottom, 10)
-                    .foregroundColor(Brand.Primary.white)
-                
-                TextField("Email", text: $email)
-                    .textFieldStyle(.roundedBorder)
-                    .keyboardType(.emailAddress)
-                    .autocapitalization(.none)
-                    .padding(.horizontal, 40)
-                    .frame(maxWidth: 400)
-                
-                SecureField("Password", text: $password)
-                    .textFieldStyle(.roundedBorder)
-                    .padding(.horizontal, 40)
-                    .frame(maxWidth: 400)
-                
-                Button(action: {
-                    login()
-                }) {
-                    HStack {
-                        if session.isLoading {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .black))
+                    
+                    // Login Card
+                    VStack(spacing: 25) {
+                        Text("Bienvenido")
+                            .font(.brandTitle())
+                            .foregroundColor(Brand.Primary.red)
+                            .padding(.top, 30)
+                        
+                        Text("Inicia sesión en tu cuenta")
+                            .font(.brandBody())
+                            .foregroundColor(Brand.Primary.gray)
+                            .padding(.bottom, 10)
+                        
+                        
+                        VStack(spacing: 15) {
+                            TextField("Correo", text: $email)
+                                .textFieldStyle(.roundedBorder)
+                                .keyboardType(.emailAddress)
+                                .autocapitalization(.none)
+                                .font(.brandTextField())
+                            
+                            SecureField("Contraseña", text: $password)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.brandTextField())
                         }
-                        Text(session.isLoading ? "Iniciando sesión..." : "Continue")
-                            .font(.brandButton())
-                            .foregroundColor(.black)
+                        .padding(.horizontal, 30)
+                        
+                        // Error message
+                        if let errorMessage = session.errorMessage {
+                            Text(errorMessage)
+                                .font(.brandCaption())
+                                .foregroundColor(.red)
+                                .padding(.horizontal, 30)
+                                .multilineTextAlignment(.center)
+                        }
+                        
+                        Button(action: {
+                            login()
+                        }) {
+                            HStack {
+                                if session.isLoading {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                }
+                                Text(session.isLoading ? "Iniciando sesión..." : "Continuar")
+                                    .font(.brandButton())
+                                    .foregroundColor(Brand.Primary.white)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(
+                                (email.isEmpty || password.isEmpty || session.isLoading)
+                                ? Color(hex: "#CFD2D3")
+                                : Brand.Primary.red
+                            )
+                            .cornerRadius(12)
+                        }
+                        .disabled(email.isEmpty || password.isEmpty || session.isLoading)
+                        .padding(.horizontal, 30)
+                        .padding(.bottom, 20)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(
-                        (email.isEmpty || password.isEmpty || session.isLoading)
-                        ? Brand.Primary.gray
-                        : Brand.Primary.white
-                    )
-                    .cornerRadius(12)
-                    .shadow(radius: 3)
+                    .background(Brand.Primary.white)
+                    .cornerRadius(20)
+                    .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
                     .padding(.horizontal, 40)
-                    .padding(.top, 10)
+                    
+                    // Additional spacing at bottom
+                    Spacer()
+                        .frame(height: 20)
                 }
-                .disabled(email.isEmpty || password.isEmpty || session.isLoading)
-                
-                // Error message
-                if let errorMessage = session.errorMessage {
-                    Text(errorMessage)
-                        .font(.brandCaption())
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 40)
-                        .multilineTextAlignment(.center)
-                }
-                
-                Spacer()
-                
-                VStack(spacing: 4) {
-                    Text("Don't have an account?")
-                        .font(.brandCaption())
-                        .foregroundColor(Brand.Primary.white.opacity(0.9))
-                    Button("Register here") {
-                        showRegister = true
-                    }
-                    .font(.brandCaption())
-                    .bold()
-                    .foregroundColor(Brand.Primary.white)
-                }
-                .padding(.bottom, 20)
+                .padding(.bottom, 40)
             }
-            .padding()
-        }
-        .alert("Invalid credentials", isPresented: $showAlert) {
-            Button("OK", role: .cancel) { }
-        }
-        .fullScreenCover(isPresented: $showRegister) {
-            RegisterView()
-                .environmentObject(session)
         }
     }
     
