@@ -72,14 +72,14 @@ struct PerfilView: View {
                             .font(.brandBody())
                             .foregroundColor(Brand.Primary.white.opacity(0.9))
                         
-                        Text("$12,450.50")
+                        Text(session.currentUser?.formattedBalance ?? "$0.00")
                             .font(.system(size: 38, weight: .bold, design: .rounded))
                             .foregroundColor(Brand.Primary.white)
                         
                         HStack {
                             Image(systemName: "creditcard.fill")
                                 .font(.system(size: 12))
-                            Text("**** **** **** 4589")
+                            Text(session.currentUser?.maskedAccountNumber ?? "**** **** **** 0000")
                                 .font(.system(size: 13, weight: .medium))
                         }
                         .foregroundColor(Brand.Primary.white.opacity(0.8))
@@ -100,6 +100,9 @@ struct PerfilView: View {
                     .cornerRadius(16)
                     .shadow(color: Brand.Primary.red.opacity(0.3), radius: 10, x: 0, y: 5)
                     .padding(.horizontal, 20)
+                    .onTapGesture {
+                        session.refreshUserAccount()
+                    }
                     
                     // Sección de Dashboards
                     VStack(alignment: .leading, spacing: 16) {

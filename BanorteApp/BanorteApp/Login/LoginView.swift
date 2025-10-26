@@ -63,22 +63,37 @@ struct LoginView: View {
                 Button(action: {
                     login()
                 }) {
-                    Text("Continue")
-                        .font(.brandButton())
-                        .foregroundColor(.black)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(
-                            (email.isEmpty || password.isEmpty)
-                            ? Brand.Primary.gray
-                            : Brand.Primary.white
-                        )
-                        .cornerRadius(12)
-                        .shadow(radius: 3)
-                        .padding(.horizontal, 40)
-                        .padding(.top, 10)
+                    HStack {
+                        if session.isLoading {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: .black))
+                        }
+                        Text(session.isLoading ? "Iniciando sesión..." : "Continue")
+                            .font(.brandButton())
+                            .foregroundColor(.black)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(
+                        (email.isEmpty || password.isEmpty || session.isLoading)
+                        ? Brand.Primary.gray
+                        : Brand.Primary.white
+                    )
+                    .cornerRadius(12)
+                    .shadow(radius: 3)
+                    .padding(.horizontal, 40)
+                    .padding(.top, 10)
                 }
-                .disabled(email.isEmpty || password.isEmpty)
+                .disabled(email.isEmpty || password.isEmpty || session.isLoading)
+                
+                // Error message
+                if let errorMessage = session.errorMessage {
+                    Text(errorMessage)
+                        .font(.brandCaption())
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 40)
+                        .multilineTextAlignment(.center)
+                }
                 
                 Spacer()
                 
@@ -107,17 +122,8 @@ struct LoginView: View {
     }
     
     private func login() {
-        // For testing purposes, accept any email/password combination
-        // In a real app, this would make an API call to your backend
-        
         print("-> Attempt login with email: \(email)")
-        
-        // Simple test login - accept any non-empty email and password
-        if !email.isEmpty && !password.isEmpty {
-            session.login(email: email, password: password)
-        } else {
-            showAlert = true
-        }
+        session.login(email: email, password: password)
     }
 }
 

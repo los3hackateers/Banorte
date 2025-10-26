@@ -16,7 +16,7 @@ class GeminiAPIService {
     
     func fetchGeminiInsights(userId: Int) async throws -> GeminiInsightsResponse {
         guard let url = URL(string: "\(baseURL)/gemini_insights") else {
-            throw APIError.invalidURL
+            throw GeminiAPIError.invalidURL
         }
         
         var request = URLRequest(url: url)
@@ -29,11 +29,11 @@ class GeminiAPIService {
         let (data, response) = try await URLSession.shared.data(for: request)
         
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw APIError.invalidResponse
+            throw GeminiAPIError.invalidResponse
         }
         
         guard httpResponse.statusCode == 200 else {
-            throw APIError.serverError(httpResponse.statusCode)
+            throw GeminiAPIError.serverError(httpResponse.statusCode)
         }
         
         let decoder = JSONDecoder()
@@ -41,7 +41,7 @@ class GeminiAPIService {
     }
 }
 
-enum APIError: LocalizedError {
+enum GeminiAPIError: LocalizedError {
     case invalidURL
     case invalidResponse
     case serverError(Int)

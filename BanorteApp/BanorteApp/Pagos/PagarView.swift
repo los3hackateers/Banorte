@@ -11,23 +11,26 @@ struct PagarView: View {
     @State private var searchText = ""
     @State private var selectedCategory: ServiceCategory = .todos
     @State private var selectedService: Service?
+    @State private var services: [Service] = []
+    @State private var isLoading = false
+    @State private var errorMessage: String?
     
     private var filteredServices: [Service] {
-        var services = Service.sampleServices
+        var filteredList = services
         
         // Filter by category
         if selectedCategory != .todos {
-            services = services.filter { $0.category == selectedCategory }
+            filteredList = filteredList.filter { $0.category == selectedCategory }
         }
         
         // Filter by search
         if !searchText.isEmpty {
-            services = services.filter { 
+            filteredList = filteredList.filter { 
                 $0.name.localizedCaseInsensitiveContains(searchText)
             }
         }
         
-        return services.sorted { $0.name < $1.name }
+        return filteredList.sorted { $0.name < $1.name }
     }
     
     var body: some View {
@@ -56,6 +59,14 @@ struct PagarView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
                 
+                // Error message
+                if let errorMessage = errorMessage {
+                    Text(errorMessage)
+                        .font(.brandBody())
+                        .foregroundColor(.red)
+                        .padding()
+                }
+                
                 // Categories ScrollView
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
@@ -74,29 +85,54 @@ struct PagarView: View {
                 .background(Color(UIColor.systemBackground))
                 
                 // Services List
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(filteredServices) { service in
-                            ServiceRow(service: service) {
-                                selectedService = service
-                            }
-                            
-                            if service != filteredServices.last {
-                                Divider()
-                                    .padding(.leading, 60)
+                if isLoading {
+                    Spacer()
+                    ProgressView("Cargando servicios...")
+                    Spacer()
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(filteredServices) { service in
+                                ServiceRow(service: service) {
+                                    selectedService = service
+                                }
+                                
+                                if service != filteredServices.last {
+                                    Divider()
+                                        .padding(.leading, 60)
+                                }
                             }
                         }
+                        .background(Color(UIColor.systemBackground))
                     }
-                    .background(Color(UIColor.systemBackground))
                 }
             }
             .background(Color(UIColor.systemBackground))
             .navigationTitle("Pagar servicio")
             .navigationBarTitleDisplayMode(.inline)
+            .task {
+                await loadServices()
+            }
         }
         .sheet(item: $selectedService) { service in
             PaymentSheet(service: service)
         }
+    }
+    
+    private func loadServices() async {
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let serviceResponses = try await APIService.shared.getServices()
+            services = serviceResponses.map { Service.fromAPIResponse($0) }
+        } catch {
+            errorMessage = "Error al cargar servicios"
+            // Fallback to sample services
+            services = Service.sampleServices
+        }
+        
+        isLoading = false
     }
 }
 
@@ -158,6 +194,7 @@ struct ServiceRow: View {
 
 struct PaymentSheet: View {
     @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var session: SessionManager
     @State private var serviceNumber = ""
     @State private var amount = ""
     @State private var showSuccessAlert = false
@@ -191,14 +228,14 @@ struct PaymentSheet: View {
                         .font(.brandBody())
                         .foregroundColor(Brand.Primary.white.opacity(0.9))
                     
-                    Text("$12,450.50")
+                    Text(session.currentUser?.formattedBalance ?? "$0.00")
                         .font(.system(size: 38, weight: .bold, design: .rounded))
                         .foregroundColor(Brand.Primary.white)
                     
                     HStack {
                         Image(systemName: "creditcard.fill")
                             .font(.system(size: 12))
-                        Text("**** **** **** 4589")
+                        Text(session.currentUser?.maskedAccountNumber ?? "**** **** **** 0000")
                             .font(.system(size: 13, weight: .medium))
                     }
                     .foregroundColor(Brand.Primary.white.opacity(0.8))

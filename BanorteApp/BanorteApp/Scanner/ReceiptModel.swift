@@ -54,6 +54,9 @@ enum ReceiptType: String, Codable, CaseIterable {
 class Receipt {
     @Attribute(.unique) var id: UUID
     
+    // ID de la base de datos
+    var consumoId: Int?
+    
     // Clasificación
     var type: ReceiptType
     var confidence: Double
@@ -74,6 +77,12 @@ class Receipt {
     var serviceNumber: String?
     var company: String?
     
+    // Status del pago (0 = PENDIENTE, 1 = PAGADO)
+    var status: Int
+    var isPaid: Bool {
+        return status == 1
+    }
+    
     // Metadata
     var scannedDate: Date
     var rawText: String
@@ -89,9 +98,12 @@ class Receipt {
         consumptionUnit: String? = nil,
         serviceNumber: String? = nil,
         company: String? = nil,
-        rawText: String = ""
+        rawText: String = "",
+        consumoId: Int? = nil,
+        status: Int = 0
     ) {
         self.id = UUID()
+        self.consumoId = consumoId
         self.type = type
         self.confidence = confidence
         self.totalAmount = totalAmount
@@ -104,6 +116,7 @@ class Receipt {
         self.company = company
         self.scannedDate = Date()
         self.rawText = rawText
+        self.status = status
     }
 }
 

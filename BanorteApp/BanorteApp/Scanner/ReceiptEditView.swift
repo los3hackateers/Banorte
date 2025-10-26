@@ -12,10 +12,14 @@ struct ReceiptEditView: View {
     @Bindable var receipt: Receipt
     let onSave: () -> Void
     @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var session: SessionManager
     
     // Estados temporales para los campos de fecha
     @State private var dueDate: Date
     @State private var cutoffDate: Date
+    @State private var isLoading = false
+    @State private var showError = false
+    @State private var errorMessage = ""
     
     init(receipt: Receipt, onSave: @escaping () -> Void) {
         self.receipt = receipt
@@ -152,14 +156,165 @@ struct ReceiptEditView: View {
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Guardar") {
-                        onSave()
-                        dismiss()
+                        saveReceipt()
                     }
                     .foregroundColor(Brand.Primary.red)
                     .bold()
+                    .disabled(isLoading || !isFormValid)
                 }
             }
+            .overlay {
+                if isLoading {
+                    ZStack {
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                        ProgressView("Guardando...")
+                            .padding()
+                            .background(Color(UIColor.systemBackground))
+                            .cornerRadius(10)
+                    }
+                }
+            }
+            .alert("Error", isPresented: $showError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(errorMessage)
+            }
         }
+    }
+    
+    private var isFormValid: Bool {
+        // Validar que todos los campos estén llenos
+        guard !receipt.totalAmount.isEmpty,
+              let dueDate = receipt.dueDate, !dueDate.isEmpty,
+              let cutoffDate = receipt.cutoffDate, !cutoffDate.isEmpty,
+              let consumptionAmount = receipt.consumptionAmount, !consumptionAmount.isEmpty,
+              let consumptionUnit = receipt.consumptionUnit, !consumptionUnit.isEmpty,
+              let company = receipt.company, !company.isEmpty,
+              let serviceNumber = receipt.serviceNumber, !serviceNumber.isEmpty else {
+            return false
+        }
+        return true
+    }
+    
+    private func saveReceipt() {
+        guard isFormValid else {
+            errorMessage = "Por favor completa todos los campos"
+            showError = true
+            return
+        }
+        
+        guard let userId = session.currentUser?.userId else {
+            errorMessage = "No se encontró el usuario"
+            showError = true
+            return
+        }
+        
+        // Si ya existe en la BD (tiene consumoId), hacer UPDATE
+        if let consumoId = receipt.consumoId {
+            Task {
+                await updateReceipt(consumoId: consumoId, userId: userId)
+            }
+        } else {
+            // Si es nuevo, hacer INSERT
+            Task {
+                await createReceipt(userId: userId)
+            }
+        }
+    }
+    
+    @MainActor
+    private func createReceipt(userId: Int) async {
+        isLoading = true
+        
+        // Convertir formato de fecha de "dd MMM yy" a "YYYY-MM-DD"
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd MMM yy"
+        formatter.locale = Locale(identifier: "es_MX")
+        
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "yyyy-MM-dd"
+        
+        guard let dueDateObj = formatter.date(from: receipt.dueDate ?? ""),
+              let cutoffDateObj = formatter.date(from: receipt.cutoffDate ?? "") else {
+            errorMessage = "Error en el formato de fechas"
+            showError = true
+            isLoading = false
+            return
+        }
+        
+        let fechaInicio = outputFormatter.string(from: cutoffDateObj)
+        let fechaFin = outputFormatter.string(from: dueDateObj)
+        
+        let requestBody = ReceiptCreateRequest(
+            fecha_inicio: fechaInicio,
+            fecha_fin: fechaFin,
+            monto_recibo: Double(receipt.totalAmount) ?? 0.0,
+            cantidad_consumo: Double(receipt.consumptionAmount ?? "0") ?? 0.0,
+            unidad_consumo: receipt.consumptionUnit ?? "",
+            proveedor: receipt.company ?? "",
+            usuario_id: userId,
+            numero_servicio: receipt.serviceNumber ?? "",
+            status: receipt.status
+        )
+        
+        do {
+            let response = try await APIService.shared.createReceipt(receipt: requestBody)
+            receipt.consumoId = response.consumo_id
+            onSave()
+            dismiss()
+        } catch {
+            errorMessage = "Error al guardar el recibo: \(error.localizedDescription)"
+            showError = true
+        }
+        
+        isLoading = false
+    }
+    
+    @MainActor
+    private func updateReceipt(consumoId: Int, userId: Int) async {
+        isLoading = true
+        
+        // Convertir formato de fecha
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd MMM yy"
+        formatter.locale = Locale(identifier: "es_MX")
+        
+        let outputFormatter = DateFormatter()
+        outputFormatter.dateFormat = "yyyy-MM-dd"
+        
+        guard let dueDateObj = formatter.date(from: receipt.dueDate ?? ""),
+              let cutoffDateObj = formatter.date(from: receipt.cutoffDate ?? "") else {
+            errorMessage = "Error en el formato de fechas"
+            showError = true
+            isLoading = false
+            return
+        }
+        
+        let fechaInicio = outputFormatter.string(from: cutoffDateObj)
+        let fechaFin = outputFormatter.string(from: dueDateObj)
+        
+        let requestBody = ReceiptUpdateRequest(
+            fecha_inicio: fechaInicio,
+            fecha_fin: fechaFin,
+            monto_recibo: Double(receipt.totalAmount) ?? 0.0,
+            cantidad_consumo: Double(receipt.consumptionAmount ?? "0") ?? 0.0,
+            unidad_consumo: receipt.consumptionUnit ?? "",
+            proveedor: receipt.company ?? "",
+            numero_servicio: receipt.serviceNumber ?? "",
+            status: receipt.status
+        )
+        
+        do {
+            try await APIService.shared.updateReceipt(consumoId: consumoId, usuarioId: userId, receipt: requestBody)
+            onSave()
+            dismiss()
+        } catch {
+            errorMessage = "Error al actualizar el recibo: \(error.localizedDescription)"
+            showError = true
+        }
+        
+        isLoading = false
     }
 }
 
