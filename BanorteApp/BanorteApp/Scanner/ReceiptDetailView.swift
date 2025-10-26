@@ -147,8 +147,8 @@ struct ReceiptDetailView: View {
                 }
             }
             .sheet(isPresented: $showEditView) {
-                ReceiptEditView(receipt: receipt) { updatedReceipt in
-                    receipt = updatedReceipt
+                ReceiptEditView(receipt: receipt) {
+                    // Los cambios se aplican automáticamente al objeto
                 }
             }
         }

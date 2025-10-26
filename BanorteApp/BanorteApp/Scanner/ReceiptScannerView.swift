@@ -6,9 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ReceiptScannerView: View {
-    @StateObject private var receiptStore = ReceiptStore()
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Receipt.scannedDate, order: .reverse) private var receipts: [Receipt]
+    
     @State private var isScanning = false
     @State private var scannedText = ""
     @State private var showResult = false
@@ -70,8 +73,8 @@ struct ReceiptScannerView: View {
                             
                             // Lista de recibos guardados
                             VStack(spacing: 12) {
-                                ForEach(receiptStore.receipts) { receipt in
-                                    NavigationLink(destination: SavedReceiptDetailView(receipt: receipt, receiptStore: receiptStore)) {
+                                ForEach(receipts) { receipt in
+                                    NavigationLink(destination: SavedReceiptDetailView(receipt: receipt)) {
                                         ReceiptCardView(receipt: receipt)
                                     }
                                     .buttonStyle(PlainButtonStyle())
@@ -109,16 +112,17 @@ struct ReceiptScannerView: View {
             }
         }
         .sheet(isPresented: $showResult) {
-            if currentReceipt != nil {
+            if let receipt = currentReceipt {
                 ReceiptDetailView(
                     receipt: Binding(
-                        get: { currentReceipt! },
+                        get: { receipt },
                         set: { currentReceipt = $0 }
                     ),
                     onSave: {
-                        // Guardar el recibo actualizado
+                        // Guardar el recibo con SwiftData
                         if let receipt = currentReceipt {
-                            receiptStore.addReceipt(receipt)
+                            modelContext.insert(receipt)
+                            try? modelContext.save()
                         }
                     },
                     onRescan: {
@@ -147,7 +151,7 @@ struct ReceiptScannerView: View {
         let upperText = text.uppercased()
         
         // Características de recibo de luz (CFE)
-        let electricityKeywords = ["CFE", "COMISIÓN FEDERAL", "COMISION FEDERAL", "ELECTRICIDAD", "KWH", "ENERGÍA", "ENERGIA", "WATTS", "KILOWATT"]
+        let electricityKeywords = ["CFE", "COMISIÓN FEDERAL DE ELECTRICIDAD", "COMISION FEDERAL DE ELECTRICIDAD", "ELECTRICIDAD", "KWH", "KILOWATT", "WATTS", "ENERGÍA", "ENERGIA", "TOTAL A PAGAR", "RMU"]
         let electricityScore = electricityKeywords.filter { upperText.contains($0) }.count
         
         // Características de recibo de agua (SADM, etc.)

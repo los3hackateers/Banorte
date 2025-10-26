@@ -32,14 +32,13 @@ struct CameraView: UIViewRepresentable {
 class CameraPreviewView: UIView {
     private var captureSession: AVCaptureSession?
     private var videoPreviewLayer: AVCaptureVideoPreviewLayer?
-    private let textRecognizer = VNRecognizeTextRequest()
+    private var isProcessing = false
     var onTextRecognized: (String) -> Void
     
     init(onTextRecognized: @escaping (String) -> Void) {
         self.onTextRecognized = onTextRecognized
         super.init(frame: .zero)
         setupCamera()
-        setupTextRecognition()
     }
     
     required init?(coder: NSCoder) {
@@ -52,21 +51,24 @@ class CameraPreviewView: UIView {
         
         guard let videoCaptureDevice = AVCaptureDevice.default(for: .video) else { return }
         
+        captureSession.beginConfiguration()
         do {
             let videoInput = try AVCaptureDeviceInput(device: videoCaptureDevice)
-            captureSession.addInput(videoInput)
+            if captureSession.canAddInput(videoInput) {
+                captureSession.addInput(videoInput)
+            }
+            
+            let videoOutput = AVCaptureVideoDataOutput()
+            if captureSession.canAddOutput(videoOutput) {
+                videoOutput.setSampleBufferDelegate(self, queue: DispatchQueue(label: "videoQueue"))
+                captureSession.addOutput(videoOutput)
+            }
         } catch {
             print("Error setting up camera: \(error)")
+            captureSession.commitConfiguration()
             return
         }
-        
-        let videoOutput = AVCaptureVideoDataOutput()
-        videoOutput.setSampleBufferDelegate(self, queue: DispatchQueue(label: "videoQueue"))
-        captureSession.addOutput(videoOutput)
-        
-        DispatchQueue.global(qos: .userInitiated).async {
-            captureSession.startRunning()
-        }
+        captureSession.commitConfiguration()
         
         self.captureSession = captureSession
         
@@ -74,24 +76,36 @@ class CameraPreviewView: UIView {
         videoPreviewLayer.videoGravity = .resizeAspectFill
         self.layer.addSublayer(videoPreviewLayer)
         self.videoPreviewLayer = videoPreviewLayer
-    }
-    
-    private func setupTextRecognition() {
-        textRecognizer.recognitionLevel = .accurate
-        textRecognizer.usesLanguageCorrection = false
+        
+        DispatchQueue.global(qos: .userInitiated).async {
+            captureSession.startRunning()
+        }
     }
     
     override func layoutSubviews() {
         super.layoutSubviews()
         videoPreviewLayer?.frame = bounds
     }
+    
+    deinit {
+        captureSession?.stopRunning()
+    }
 }
 
 extension CameraPreviewView: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        // Evitar procesar múltiples frames simultáneamente
+        guard !isProcessing else { return }
+        isProcessing = true
+        
+        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else {
+            isProcessing = false
+            return
+        }
         
         let request = VNRecognizeTextRequest { [weak self] request, error in
+            self?.isProcessing = false
+            
             guard let observations = request.results as? [VNRecognizedTextObservation] else { return }
             
             var recognizedText = ""

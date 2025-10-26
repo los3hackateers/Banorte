@@ -9,7 +9,6 @@ import Foundation
 
 enum ServiceCategory: String, CaseIterable {
     case todos = "Todos"
-    case destacados = "Destacados"
     case luzYGas = "Luz y gas"
     case agua = "Agua"
     case internetTVTelecom = "Internet, TV y teleco"

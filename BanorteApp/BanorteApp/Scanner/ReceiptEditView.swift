@@ -6,33 +6,25 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ReceiptEditView: View {
-    let originalReceipt: Receipt
-    let onSave: (Receipt) -> Void
+    @Bindable var receipt: Receipt
+    let onSave: () -> Void
     @Environment(\.dismiss) var dismiss
     
-    // Estados para los campos editables
-    @State private var selectedType: ReceiptType
-    @State private var totalAmount: String
+    // Estados temporales para los campos de fecha
     @State private var dueDate: Date
     @State private var cutoffDate: Date
-    @State private var consumptionAmount: String
-    @State private var consumptionUnit: String
-    @State private var serviceNumber: String
-    @State private var company: String
     
-    init(receipt: Receipt, onSave: @escaping (Receipt) -> Void) {
-        self.originalReceipt = receipt
+    init(receipt: Receipt, onSave: @escaping () -> Void) {
+        self.receipt = receipt
         self.onSave = onSave
         
-        // Inicializar estados con los valores del recibo
+        // Inicializar fechas desde strings
         let formatter = DateFormatter()
         formatter.dateFormat = "dd MMM yy"
         formatter.locale = Locale(identifier: "es_MX")
-        
-        _selectedType = State(initialValue: receipt.type)
-        _totalAmount = State(initialValue: receipt.totalAmount)
         
         if let dueDateStr = receipt.dueDate,
            let parsedDate = formatter.date(from: dueDateStr) {
@@ -47,11 +39,6 @@ struct ReceiptEditView: View {
         } else {
             _cutoffDate = State(initialValue: Date())
         }
-        
-        _consumptionAmount = State(initialValue: receipt.consumptionAmount ?? "")
-        _consumptionUnit = State(initialValue: receipt.consumptionUnit ?? "")
-        _serviceNumber = State(initialValue: receipt.serviceNumber ?? "")
-        _company = State(initialValue: receipt.company ?? "")
     }
     
     var body: some View {
@@ -59,7 +46,7 @@ struct ReceiptEditView: View {
             Form {
                 // Tipo de recibo
                 Section(header: Text("Tipo de Recibo")) {
-                    Picker("Tipo", selection: $selectedType) {
+                    Picker("Tipo", selection: $receipt.type) {
                         ForEach(ReceiptType.allCases, id: \.self) { type in
                             HStack {
                                 Image(systemName: type.icon)
@@ -76,7 +63,7 @@ struct ReceiptEditView: View {
                         Text("Total a Pagar")
                         Spacer()
                         Text("$")
-                        TextField("0.00", text: $totalAmount)
+                        TextField("0.00", text: $receipt.totalAmount)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 100)
@@ -86,7 +73,20 @@ struct ReceiptEditView: View {
                 // Fechas
                 Section(header: Text("Fechas")) {
                     DatePicker("Límite de Pago", selection: $dueDate, displayedComponents: .date)
+                        .onChange(of: dueDate) { _, newValue in
+                            let formatter = DateFormatter()
+                            formatter.dateFormat = "dd MMM yy"
+                            formatter.locale = Locale(identifier: "es_MX")
+                            receipt.dueDate = formatter.string(from: newValue)
+                        }
+                    
                     DatePicker("Fecha de Corte", selection: $cutoffDate, displayedComponents: .date)
+                        .onChange(of: cutoffDate) { _, newValue in
+                            let formatter = DateFormatter()
+                            formatter.dateFormat = "dd MMM yy"
+                            formatter.locale = Locale(identifier: "es_MX")
+                            receipt.cutoffDate = formatter.string(from: newValue)
+                        }
                 }
                 
                 // Consumo
@@ -94,7 +94,10 @@ struct ReceiptEditView: View {
                     HStack {
                         Text("Cantidad de Consumo")
                         Spacer()
-                        TextField("0", text: $consumptionAmount)
+                        TextField("0", text: Binding(
+                            get: { receipt.consumptionAmount ?? "" },
+                            set: { receipt.consumptionAmount = $0.isEmpty ? nil : $0 }
+                        ))
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 100)
@@ -103,7 +106,10 @@ struct ReceiptEditView: View {
                     HStack {
                         Text("Unidad de Consumo")
                         Spacer()
-                        TextField("kWh", text: $consumptionUnit)
+                        TextField("kWh", text: Binding(
+                            get: { receipt.consumptionUnit ?? "" },
+                            set: { receipt.consumptionUnit = $0.isEmpty ? nil : $0 }
+                        ))
                             .multilineTextAlignment(.trailing)
                             .frame(width: 100)
                     }
@@ -114,7 +120,10 @@ struct ReceiptEditView: View {
                     HStack {
                         Text("Compañía")
                         Spacer()
-                        TextField("CFE", text: $company)
+                        TextField("CFE", text: Binding(
+                            get: { receipt.company ?? "" },
+                            set: { receipt.company = $0.isEmpty ? nil : $0 }
+                        ))
                             .multilineTextAlignment(.trailing)
                             .frame(width: 150)
                     }
@@ -122,7 +131,10 @@ struct ReceiptEditView: View {
                     HStack {
                         Text("Número de Servicio")
                         Spacer()
-                        TextField("123456789", text: $serviceNumber)
+                        TextField("123456789", text: Binding(
+                            get: { receipt.serviceNumber ?? "" },
+                            set: { receipt.serviceNumber = $0.isEmpty ? nil : $0 }
+                        ))
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 150)
@@ -140,7 +152,8 @@ struct ReceiptEditView: View {
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Guardar") {
-                        saveChanges()
+                        onSave()
+                        dismiss()
                     }
                     .foregroundColor(Brand.Primary.red)
                     .bold()
@@ -148,49 +161,26 @@ struct ReceiptEditView: View {
             }
         }
     }
-    
-    private func saveChanges() {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "dd MMM yy"
-        formatter.locale = Locale(identifier: "es_MX")
-        
-        // Si el tipo cambió, reducir la confianza
-        let confidence = selectedType == originalReceipt.type ? originalReceipt.confidence : 0.5
-        
-        let updatedReceipt = Receipt(
-            type: selectedType,
-            confidence: confidence,
-            totalAmount: totalAmount,
-            dueDate: formatter.string(from: dueDate),
-            cutoffDate: formatter.string(from: cutoffDate),
-            consumptionAmount: consumptionAmount.isEmpty ? nil : consumptionAmount,
-            consumptionUnit: consumptionUnit.isEmpty ? nil : consumptionUnit,
-            serviceNumber: serviceNumber.isEmpty ? nil : serviceNumber,
-            company: company.isEmpty ? nil : company,
-            rawText: originalReceipt.rawText
-        )
-        
-        onSave(updatedReceipt)
-        dismiss()
-    }
 }
 
 #Preview {
-    ReceiptEditView(
-        receipt: Receipt(
-            type: .electricity,
-            confidence: 0.95,
-            totalAmount: "353",
-            dueDate: "16 JUN 20",
-            cutoffDate: "17 JUN 20",
-            consumptionAmount: "293",
-            consumptionUnit: "kWh",
-            serviceNumber: "123456789100",
-            company: "CFE"
-        ),
-        onSave: { receipt in
-            print("Recibo actualizado: \(receipt)")
-        }
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: Receipt.self, configurations: config)
+    let receipt = Receipt(
+        type: .electricity,
+        confidence: 0.95,
+        totalAmount: "353",
+        dueDate: "16 JUN 20",
+        cutoffDate: "17 JUN 20",
+        consumptionAmount: "293",
+        consumptionUnit: "kWh",
+        serviceNumber: "123456789100",
+        company: "CFE"
     )
+    
+    return ReceiptEditView(receipt: receipt) {
+        print("Recibo actualizado")
+    }
+    .modelContainer(container)
 }
 
